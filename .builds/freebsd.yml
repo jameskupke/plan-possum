@@ -3,6 +3,8 @@ packages:
   - git
   - ruby
   - ruby34-gems
+sources:
+  - https://git.sr.ht/~jameskupke/plan-possum
 submitter:
   git.sr.ht:
     enabled: true

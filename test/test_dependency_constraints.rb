@@ -4,6 +4,7 @@
 
 require 'test/unit'
 require 'rubygems'
+require 'yaml'
 
 class TestDependencyConstraints < Test::Unit::TestCase
   def test_base64_is_declared_for_ruby_versions_where_it_is_not_default
@@ -43,7 +44,9 @@ class TestDependencyConstraints < Test::Unit::TestCase
     assert_match(/^  - ruby$/, manifest)
     assert_match(/^  - ruby34-gems$/, manifest)
     assert_not_match(/^  - ruby34$/, manifest)
+    assert_equal ['https://git.sr.ht/~jameskupke/plan-possum'], YAML.safe_load(manifest)['sources']
   end
+
 
   def test_supported_ruby_floor_matches_selected_matrix
     gemspec = Gem::Specification.load(File.expand_path('../taskjuggler.gemspec', __dir__))
