@@ -37,6 +37,14 @@ class TestDependencyConstraints < Test::Unit::TestCase
     assert_not_include repository_notes, 'Runs on all Linux, Unix, Windows, MacOS and several other operating systems'
   end
 
+  def test_sourcehut_freebsd_manifest_uses_available_ruby_package_names
+    manifest = File.read(File.expand_path('../.builds/freebsd.yml', __dir__))
+
+    assert_match(/^  - ruby$/, manifest)
+    assert_match(/^  - ruby34-gems$/, manifest)
+    assert_not_match(/^  - ruby34$/, manifest)
+  end
+
   def test_supported_ruby_floor_matches_selected_matrix
     gemspec = Gem::Specification.load(File.expand_path('../taskjuggler.gemspec', __dir__))
 

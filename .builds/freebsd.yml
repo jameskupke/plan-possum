@@ -1,7 +1,7 @@
 image: freebsd/latest
 packages:
   - git
-  - ruby34
+  - ruby
   - ruby34-gems
 submitter:
   git.sr.ht:
