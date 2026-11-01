@@ -33,17 +33,7 @@ developer mailing list.
 
 ==== Other required Software ====
 
-* '''Ruby:''' TaskJuggler 3.x is written in Ruby.  You need a Ruby
-runtime environment to run it. This can be downloaded from
-[http://www.ruby-lang.org/en/downloads/ here].  Most Linux
-distributions usually have Ruby already included. So does MacOS X
-Leopard. For Windows, there is a one-click installer available. The
-recommended Ruby version to make full use of TaskJuggler is Ruby 2.0.
-Ruby 1.9.1 contains some bugs that prevent the multi-core support to
-work. For users that are not interested in multi-core support, the web
-server,  the time sheet infrastructure and daemon Ruby 1.8.7 is still
-OK to use. On Windows you need at least Ruby 1.9.2. If you want to
-use non-ASCII characters, Ruby 1.9.2 or later is required as well.
+* '''Ruby:''' TaskJuggler 3.x requires Ruby 3.4 or later. Ruby versions are supported when they are covered by the project's test matrix.
 
 You must have configured your system locale to be UTF-8 to work
 properly with non-ASCII characters.
@@ -170,14 +160,7 @@ learn more about TaskJuggler or want to make improvements. TaskJuggler
 is [http://en.wikipedia.org/wiki/Open_source Open Source] software and
 you are encouraged to read and modify the source code.
 
-Before you download the source code, make sure you have all the
-necessary dependencies installed. You should have Ruby 1.9.2 or later
-and you need to have the following gems installed
-
- gem install rake mail rspec term-ansicolor rcov
-
-rcov is optional, but you must have the other gems and their
-dependencies installed.
+Before downloading the source, install the required dependencies. For development, use Ruby 3.4 or later and install the dependencies listed in the project's Gemfile with Bundler.
 
 To get the source code, the recommended way it to check out the
 latest code from the developer repository. To do this, you need to
@@ -244,25 +227,18 @@ This will switch to the released version 0.0.10.
 provides you with a list of all tags.
 
 TaskJuggler 3.x is written in Ruby. There is no make or build process
-needed. Every code change is effective immediately. The tutorial, the
-manual and some other parts do require a build step.
+needed to run it from a source checkout. The tutorial, manual and some
+other parts do require a build step.
 
- rake release
+  rake build
 
-will do it all and even create installable gem files again.
+The TaskJuggler Rake release task has not been verified for this fork. Avoid running `rake release`; it may publish artifacts. The local `rake build` command above creates a gem without publishing it.
 
 === Installing a newer Ruby version ===
 
-New Ruby versions are released usually about once or twice a year.
-Unfortunately, it takes some time before Linux distributions pick up
-the new release. Depending on your distribution, this can take
-anything from a few weeks to several years. Many distributions still
-have not yet made the switch to Ruby 2.0. The core part of
-TaskJuggler can be used with Ruby 1.8.9, but it is at least 3 times
-slower. Therefor it is recommended, that you install the latest
-stable release of Ruby to use TaskJuggler. This can easily and safely
-being done in parallel to your distribution Ruby. Both versions can
-be used in parallel without interfering each other.
+The helper below builds a parallel Ruby version from source for systems
+that do not yet package Ruby 3.4. It builds Ruby 3.4 without installing it
+system-wide.
 
 This section only covers Linux. For other operating system, please
 search the web for instructions. If you want to contribute the
@@ -287,55 +263,7 @@ compile C programs. That includes gcc, make, zlib and libyaml. If
 something is missing, you will run into problems in the next 2 steps.
 It's sometimes not obvious which package to install to fix the issue.
 
-Now change into this directory and configure the source code for your
-specific OS and compile it. We configure Ruby to append ''''19'''' to
-all executable names. This way, you can easily choose if you want to
-run the old or the new Ruby. ''''ruby'''' runs your distribution Ruby,
-''''ruby19'''' runs your new ruby.
-
-  cd ruby-X.X.X-*
-  ./configure --program-suffix=19
-  make
-
-If all goes well, you can install it now. This requires root
-permission, so you need to enter the root password. All executables
-will be installed into ''''/usr/local/bin''''.
-
-  sudo make install
-
-The TaskJuggler front-end scripts always use the ''''ruby''''
-interpreter that's the first in the PATH. You need to set a link in
-your local ''''bin'''' directory to point to your ''''ruby19''''
-executable as ''''ruby''''. 
-
-  ln -s /usr/local/bin/ruby19 ${HOME}/bin/ruby
-
-Make sure your ''''${HOME}/bin'''' directory is the first directory in
-the ''''PATH''''. This step varies a lot depending on the login
-shell. E. g. for ''''bash'''' put the following at the end in your
-''''.profile'''' shell config file. Please make sure that
-''''/usr/local/bin'''' is also in the PATH so that the ruby
-executables (all having a ''''19'''' suffix) will be found as well.
-
-  export PATH=${HOME}/bin:${PATH}
-
-Log out and back in again. Now
-
-  which ruby
-
-should return the path to the link to your
-''''${HOME}/bin/ruby''''. You now have the latest Ruby installed and
-are ready to use TaskJuggler.
-
-As a final step, you need to install the ''''mail'''' and
-''''term-ansicolor'''' gems.
-
-  sudo gem19 install mail term-ansicolor
-
-If you don't want to use TaskJuggler from the git repository, you can
-install the TaskJuggler gem as well.
-
-  sudo gem19 install taskjuggler
+The remaining Ruby 1.9-specific build instructions are obsolete because TaskJuggler now requires Ruby 3.4+. Use the distribution's standard RubyGems installation guidance, ensuring `ruby` and `gem` resolve to the same supported Ruby 3.4+ installation:
 
 === Installing the Vim Support ===
 

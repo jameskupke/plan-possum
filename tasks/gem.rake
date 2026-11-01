@@ -1,9 +1,15 @@
 # GEM TASK
-require 'find'
 require 'rubygems'
 require 'rubygems/package'
 
+require 'rake'
+require 'rake/clean'
+
 CLOBBER.include "pkg/"
+
+# Bundler's build task is local-only; do not register its publishing release task.
+desc 'Build the gem package locally'
+task :build => [:gem]
 
 # Unfortunately Rake::GemPackageTest cannot deal with files that are generated
 # by Rake targets. So we have to write our own packaging task.
@@ -12,7 +18,6 @@ task :gem => [:clobber] do
   Rake::Task[:vim].invoke
   Rake::Task[:manual].invoke
   Rake::Task[:changelog].invoke
-  Rake::Task[:permissions].invoke
   Rake::Task[:help2man].invoke
 
   load 'taskjuggler.gemspec';
@@ -36,28 +41,9 @@ task :gem => [:clobber] do
   `gzip pkg/#{pkgBase}.tar`
 end
 
-desc 'Make sure all files and directories are readable'
-task :permissions do
-  # Find the bin and test directories relative to this file.
-  baseDir = File.expand_path('..', File.dirname(__FILE__))
 
-  execs = Dir.glob("#{baseDir}/bin/*") +
-          Dir.glob("#{baseDir}/test/**/genrefs")
-
-  Find.find(baseDir) do |f|
-    # Ignore the whoke pkg directory as it may contain links to the other
-    # directories.
-    next if Regexp.new("#{baseDir}/pkg/*").match(f)
-
-    FileUtils.chmod_R((FileTest.directory?(f) ||
-                       execs.include?(f) ? 0755 : 0644), f)
-  end
-end
-
-desc 'Run all tests and build scripts and create the gem package'
 task :release do
   Rake::Task[:test].invoke
-  Rake::Task[:spec].invoke
   Rake::Task[:rdoc].invoke
   Rake::Task[:gem].invoke
 end

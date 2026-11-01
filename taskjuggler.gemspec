@@ -45,26 +45,36 @@ management.
 EOT
   s.license = 'GPL-2.0-only'
   s.require_path = 'lib'
-  s.files = (`git ls-files -- lib`).split("\n") +
-            (`git ls-files -- data`).split("\n") +
-            (`git ls-files -- manual`).split("\n") +
-            (`git ls-files -- examples`).split("\n") +
-            (`git ls-files -- tasks`).split("\n") +
-            %w( .gemtest taskjuggler.gemspec Rakefile ) +
+  in_git_repository = `git rev-parse --is-inside-work-tree 2>/dev/null`.strip == 'true'
+  source_files = if in_git_repository
+                   (`git ls-files -- bin lib data manual examples h2m tasks test spec`).split("\n")
+                 else
+                   Dir.glob('{bin,lib,data,manual,examples,h2m,tasks,test,spec}/**/*').
+                       select { |file| File.file?(file) }
+                 end
+  s.files = source_files +
+            %w( .gemtest taskjuggler.gemspec Rakefile Gemfile Gemfile.lock
+                COPYING.LGPL ) +
             # Generated files, not contained in Git repository.
             %w( data/tjp.vim ) + Dir.glob('manual/html/**/*') + Dir.glob('man/*.1')
-  s.bindir = 'bin'
-  s.executables = (`git ls-files -- bin`).split("\n").
-                  map { |fn| File.basename(fn) }
-  s.test_files = (`git ls-files -- test`).split("\n") +
-                 (`git ls-files -- spec`).split("\n")
+  s.files << 'CHANGELOG' if File.file?('CHANGELOG')
+  s.files += s.test_files
+  s.files.select! { |file| File.file?(file) }
 
-  s.extra_rdoc_files = %w( README.rdoc COPYING CHANGELOG )
+  s.bindir = 'bin'
+  s.executables = Dir.glob('bin/*').map { |file| File.basename(file) }
+  s.test_files = Dir.glob('test/test_*.rb') +
+                 (in_git_repository ? `git ls-files -- spec`.split("\n") : Dir.glob('spec/**/*_spec.rb'))
+
+  s.extra_rdoc_files = %w( README.rdoc COPYING )
+  s.extra_rdoc_files << 'CHANGELOG' if File.file?('CHANGELOG')
 
   s.add_dependency('mail', '~> 2.7', '>= 2.7.1')
   s.add_dependency('webrick', '~> 1.9', '>= 1.9.1')
   s.add_runtime_dependency('term-ansicolor', '~> 1.7', '>= 1.7.1')
-  s.add_development_dependency('rspec', '~> 2.5', '>= 2.5.0')
+  s.add_dependency('base64', '>= 0.2', '< 1')
+  s.add_dependency('drb', '>= 2.2', '< 3')
+  s.add_development_dependency('rspec', '~> 3.13')
   s.platform = Gem::Platform::RUBY
-  s.required_ruby_version  = '>= 2.0.0'
+  s.required_ruby_version  = '>= 3.4.0'
 }

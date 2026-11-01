@@ -1,9 +1,14 @@
 require 'time'
 
-CLOBBER.include "CHANGELOG"
+CLOBBER.include "CHANGELOG" if `git rev-parse --is-inside-work-tree 2>/dev/null`.strip == 'true'
 
 desc 'Generate the CHANGELOG file'
 task :changelog do
+  unless `git rev-parse --is-inside-work-tree 2>/dev/null`.strip == 'true'
+    raise 'Cannot rebuild source archive without its CHANGELOG' unless File.file?('CHANGELOG')
+
+    next
+  end
 
   class Entry
 
@@ -155,10 +160,11 @@ task :changelog do
     end
 
     def getReleaseVersions
-      # Get list of release tags from Git repository
+      # Get release tags from Git repository. Support both historical and current
+      # upstream tag prefixes while keeping the existing numeric sort.
       releaseVersions = `git tag`.split("\n").map { |r| r.chomp }.
-        delete_if { |r| ! (/release-\d+\.\d+\.\d+/ =~ r) }.
-        sort{ |a, b| compareTags(a, b) }
+        delete_if { |r| ! (/^(?:release-|v)\d+\.\d+\.\d+$/ =~ r) }.
+        sort { |a, b| compareTags(a, b) }
       releaseVersions << 'HEAD'
     end
 

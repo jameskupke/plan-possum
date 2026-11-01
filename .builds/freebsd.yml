@@ -1,0 +1,28 @@
+image: freebsd/latest
+packages:
+  - git
+  - ruby34
+  - ruby34-gems
+submitter:
+  git.sr.ht:
+    enabled: true
+tasks:
+  - freebsd: |
+      set -eu
+      repo=
+      for gitdir in "$HOME"/*/.git "$HOME"/.[!.]*/.git; do
+        [ -d "$gitdir" ] || continue
+        repo=${gitdir%/.git}
+        break
+      done
+      [ -n "$repo" ]
+      cd "$repo"
+      mkdir -p "$HOME/bin"
+      ln -sf "$(command -v ruby34)" "$HOME/bin/ruby"
+      export PATH="$HOME/bin:$PATH"
+      ruby -e 'abort "Ruby 3.4 required, got #{RUBY_VERSION}" unless RUBY_VERSION.start_with?("3.4.")'
+      gem install --user-install bundler -v 4.0.20 --no-document
+      export PATH="$(ruby -e 'print Gem.user_dir')/bin:$PATH"
+      export BUNDLE_PATH="$HOME/.bundle/taskjuggler"
+      bundle install
+      bundle exec rake test

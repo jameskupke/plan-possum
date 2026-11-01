@@ -7,7 +7,6 @@ $:.unshift lib unless $:.include?(lib)
 require 'rake'
 require 'rspec'
 require 'rake/clean'
-require 'bundler/gem_tasks'
 
 Dir.glob( 'tasks/*.rake').each do |fn|
   begin
