@@ -14,7 +14,11 @@
 
 KCODE='u'
 
-require 'base64'
+begin
+  require 'base64'
+rescue LoadError
+  # base64 is a runtime dependency; defer a hard failure until to_base64 is used.
+end
 
 # This is an extension and modification of the standard String class. We do a
 # lot of UTF-8 character processing in the parser. Ruby 1.8 does not have good
@@ -111,6 +115,7 @@ class String
   end
 
   def to_base64
+    require 'base64'
     Base64.encode64(self)
   end
 
