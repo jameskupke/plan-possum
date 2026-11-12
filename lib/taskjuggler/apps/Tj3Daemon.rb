@@ -106,7 +106,8 @@ EOT
         # Also start the web server as a separate process. We keep the PID, so
         # we can terminate that process again when we exit the daemon.
         begin
-          `#{webdCommand}`
+          system('tj3webd', '--webserver-port', @webServerPort.to_s,
+                 '--pidfile', @webdPidFile)
         rescue
           error('tj3webd_start_failed', "Could not start tj3webd: #{$!}")
         end

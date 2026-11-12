@@ -120,7 +120,7 @@ EOT
 
       # Start the browser.
       begin
-        `#{@browser} file:#{file}`
+        system(@browser, "file:#{file}")
       rescue
         $stderr.puts "Cannot open browser: #{$!}"
         exit 1

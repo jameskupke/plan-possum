@@ -368,7 +368,7 @@ EOT
 
       fileName = "#{@templateDir}/#{@date}/resources.yml"
       begin
-        @resourceList = YAML.load(File.read(fileName))
+        @resourceList = YAML.safe_load(File.read(fileName))
         info("#{@resourceList.length} resources loaded")
       rescue
         error("Cannot read resource file #{fileName}: #{$!}")
