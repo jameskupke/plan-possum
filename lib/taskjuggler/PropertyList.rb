@@ -261,6 +261,10 @@ class TaskJuggler
     end
 
     def sortInternal
+      # Stable tie-break by the current input order. Ruby's Array#sort! is not
+      # guaranteed stable, so equal sort keys can reorder arbitrarily.
+      order = {}
+      @items.each_with_index { |item, i| order[item] = i }
       @items.sort! do |a, b|
         res = 0
         @sortingLevels.times do |i|
@@ -307,6 +311,10 @@ class TaskJuggler
           # level.
           break if res != 0
         end
+        # Preserve input order for equal keys. Ruby's sort! is not stable and
+        # may reorder equal elements differently across platforms (e.g. FreeBSD
+        # vs Linux), which breaks deterministic report output.
+        res = (order[a] <=> order[b]) if res == 0
         res
       end
     end
