@@ -64,19 +64,22 @@ class TaskJuggler
       # Valid time zones must be of the form 'Region/City'
       return false unless zone.include?('/')
 
-      # Save curent value of TZ
+      # Prefer a direct check against the OS zoneinfo database. This is
+      # portable across Linux and FreeBSD and does not depend on glibc's
+      # Time#zone quirks, which can accept unknown zones on some platforms.
+      zoneinfo_dirs = %w[/usr/share/zoneinfo /usr/lib/zoneinfo
+                         /var/db/zoneinfo /etc/zoneinfo]
+      zoneinfo_dir = zoneinfo_dirs.find { |d| File.directory?(d) }
+      if zoneinfo_dir
+        return File.exist?(File.join(zoneinfo_dir, zone))
+      end
+
+      # Fallback for systems without a zoneinfo directory.
       tz = ENV['TZ']
       ENV['TZ'] = zone
       newZone = Time.new.zone
-      # If the time zone is valid, the OS can convert a zone like
-      # 'America/Denver' into 'MST'. Unknown time zones are either not
-      # converted or cause a fallback to UTC.
-      # Since glibc 2.10 Time.new.zone only return the region for illegal
-      # zones instead of the full zone string like it does on earlier
-      # versions.
       region = zone[0..zone.index('/') - 1]
       res = (newZone != zone && newZone != region && newZone != 'UTC')
-      # Restore TZ if it was set earlier.
       if tz
         ENV['TZ'] = tz
       else
