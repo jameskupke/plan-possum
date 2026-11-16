@@ -3161,6 +3161,17 @@ EOT
     singlePattern('_-')
   end
 
+  def rule_priorityValue
+    pattern(%w( $INTEGER ), lambda {
+      # Absolute priority.
+      [ false, @val[0] ]
+    })
+    pattern(%w( !plusOrMinus $INTEGER ), lambda {
+      # Relative priority: delta relative to the inherited priority.
+      [ true, (@val[0] == '+' ? 1 : -1) * @val[1] ]
+    })
+  end
+
   def rule_project
     pattern(%w( !projectProlog !projectDeclaration !properties . ), lambda {
       @val[1]
@@ -6250,6 +6261,18 @@ EOT
     })
   end
 
+  # Resolve a relative task priority: the delta is added to the effective
+  # priority of the enclosing task (500 for top-level tasks).
+  def resolveRelativePriority(delta)
+    base = @property.parent ? @property.parent['priority', @scenarioIdx] : 500
+    priority = base + delta
+    if priority < 0 || priority > 1000
+      error('task_priority', "Priority must have a value between 0 and 1000",
+            @sourceFileInfo[1], @property)
+    end
+    @property['priority', @scenarioIdx] = priority
+  end
+
   def rule_taskScenarioAttributes
 
     pattern(%w( _account $ID ))
@@ -6622,12 +6645,17 @@ counts.
 EOT
        )
 
-    pattern(%w( _priority $INTEGER ), lambda {
-      if @val[1] < 0 || @val[1] > 1000
-        error('task_priority', "Priority must have a value between 0 and 1000",
-              @sourceFileInfo[1], @property)
+    pattern(%w( _priority !priorityValue ), lambda {
+      relative, value = @val[1]
+      if relative
+        resolveRelativePriority(value)
+      else
+        if value < 0 || value > 1000
+          error('task_priority', "Priority must have a value between 0 and 1000",
+                @sourceFileInfo[1], @property)
+        end
+        @property['priority', @scenarioIdx] = value
       end
-      @property['priority', @scenarioIdx] = @val[1]
     })
     doc('priority', <<'EOT'
 Specifies the priority of the task. A task with higher priority is more
@@ -6641,6 +6669,13 @@ that don't have any resources assigned (e.g. milestones).
 For milestones, it will raise or lower the chances that tasks leading up the
 milestone will get their resources over tasks with equal priority that compete
 for the same resources.
+
+Instead of an absolute value, a signed value with a plus (+) or minus (-)
+sign can be specified. Such a relative priority is added to the inherited
+priority of the enclosing task. Since sub-tasks inherit the resolved priority
+of their parent task, the priority of a complete task tree can be raised or
+lowered by just changing the priority of the top-level task. The resulting
+priority must stay within 0 and 1000.
 
 This attribute is inherited by subtasks if specified prior to the definition
 of the subtask.
