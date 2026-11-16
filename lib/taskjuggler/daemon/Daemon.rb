@@ -12,6 +12,7 @@
 # published by the Free Software Foundation.
 #
 
+require 'stringio'
 require 'taskjuggler/MessageHandler'
 
 class TaskJuggler
@@ -68,10 +69,11 @@ class TaskJuggler
       File.umask 0
 
       # We no longer have a controlling terminal, so these are useless.
+      # Test harnesses (StdIoWrapper) capture stdio via StringIO, which
+      # IO#reopen rejects, so leave the streams untouched in that context.
       $stdin.reopen('/dev/null')
-      # IO#reopen only accepts a path or a real IO, not a StringIO.
-      $stdout.reopen('/dev/null', 'w')
-      $stderr.reopen($stdout)
+      $stdout.reopen('/dev/null', 'w') unless $stdout.is_a?(StringIO)
+      $stderr.reopen($stdout) unless $stderr.is_a?(StringIO)
 
       info('daemon_pid',
            "The process is running as daemon now with PID #{@pid}")
