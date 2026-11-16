@@ -1,3 +1,23 @@
+= About Plan Possum
+
+Plan Possum is a maintained fork of {TaskJuggler}[http://www.taskjuggler.org]
+3.8.4. It keeps TaskJuggler's scheduler, command-line tools, project
+description language, and complete upstream Git history, and continues
+development with fixes and updates. Its repository is
+{git.sr.ht/~jameskupke/plan-possum}[https://git.sr.ht/~jameskupke/plan-possum].
+
+Notable changes so far:
+
+* Requires Ruby 3.4 or later, with runtime dependencies explicitly declared.
+* Deterministic report ordering: entries with equal sort keys keep their input order.
+* Hardened input handling: safe YAML loading and argument-array command execution.
+* The Rake build loads only local tasks; no release or publishing tasks are included.
+* Linux is the primary tested platform.
+
+The {TaskJuggler}[http://www.taskjuggler.org] name and trademark belong to
+Chris Schlaeger. This fork is distributed under the same license as upstream
+TaskJuggler; see the Copyright and License section below.
+
 = About {TaskJuggler}[http://www.taskjuggler.org]
 
 TaskJuggler is a modern and powerful, Free and Open Source Software project
