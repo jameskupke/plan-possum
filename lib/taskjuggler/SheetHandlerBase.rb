@@ -13,6 +13,7 @@
 #
 
 require 'mail'
+require 'shellwords'
 require 'taskjuggler/UTF8String'
 require 'taskjuggler/RichText'
 require 'taskjuggler/HTMLDocument'
@@ -108,16 +109,18 @@ class TaskJuggler
     end
 
     def addToScm(message, fileName)
-      return unless @scmCommand
+      return unless @scmCommand && !@scmCommand.empty?
 
-      cmd = @scmCommand.gsub(/%m/, message)
-      cmd.gsub!(/%f/, fileName)
+      # Run as an argument list so shell metacharacters in message or
+      # fileName reach the command literally, never a shell.
+      cmd = Shellwords.split(@scmCommand).map do |token|
+        token.gsub(/%m|%f/) { |ph| ph == '%m' ? message : fileName }
+      end
       unless @dryRun
-        `#{cmd}`
-        if $? == 0
+        if system(*cmd)
           info("Added #{fileName} to SCM")
         else
-          error("SCM command #{cmd} failed: #{$?.class}")
+          error("SCM command #{cmd.join(' ')} failed: #{$?.class}")
         end
       end
     end

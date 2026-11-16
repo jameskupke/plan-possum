@@ -318,7 +318,7 @@ The time sheet related settings have their own top-level section:
    emailDeliveryMethod: smtp
    smtpServer: smtp.your_company.com
    authKey: topsecret
-   scmCommand: "svn add %f ; svn commit -m '%m' %f"
+   scmCommand: "svn commit -m %m %f"
    projectId: prj
  _timesheets:
    senderEmail: 'TaskJuggler <timesheets@taskjuggler.your_company.com>'
@@ -336,9 +336,11 @@ The ''''smtpServer'''' defines which host will handle your emails. Replace the
 host name with your local SMTP server. Alternatively, you can use the
 method ''''sendmail'''' on UNIX-like systems to pass the email to the
 sendmail tool. In this case, the ''''smtpServer'''' line can be
-omitted. The 'scmCommand' setting contains the command to add and
-commit new and old files to the source code management system. The
-command in this example works for Subversion.
+omitted. The 'scmCommand' setting contains the command to commit new
+and old files to the source code management system. The %f and %m
+placeholders are replaced by the file name and the commit message and
+passed to the command as single arguments. The command in this example
+works for Subversion.
 
 The TaskJuggler server may serve multiple projects. With the
 ''''projectId'''' option you have to specify which project you would
