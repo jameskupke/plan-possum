@@ -306,12 +306,13 @@ class TaskJuggler
       if pId[0] == '!'
         # This is the case where the property ID is just a sequence of
         # exclamation marks. Each one moves the scope 1 level up from the
-        # current level.
+        # current level. The walk stops at the top-level property since it
+        # has no parent.
         pId.each_utf8_char do |c|
-          if c == '!'
-            @property = @property.parent
-          end
           break unless @property
+          if c == '!'
+            @property = @property.parent || @property
+          end
         end
         @property
       else

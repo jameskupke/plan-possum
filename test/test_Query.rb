@@ -79,6 +79,30 @@ class TestQuery < Test::Unit::TestCase
     end
   end
 
+  def test_propertyParent
+    # Issue #271: property "!" must resolve to the parent property. For a
+    # top-level property the walk stops there since it has no parent.
+    parent = Task.new(@p, 'p1', 'Parent One', nil)
+    Task.new(@p, 'c1', 'Child One', parent)
+
+    q = Query.new('project' => @p, 'property' => @p.task('p1.c1'),
+                  'propertyId' => '!', 'attributeId' => 'name')
+    assert(q.process, q.errorMessage.to_s)
+    assert_equal('Parent One', q.to_s)
+
+    # The same query on a top-level task must not fail either.
+    q = Query.new('project' => @p, 'property' => @p.task('p1'),
+                  'propertyId' => '!', 'attributeId' => 'name')
+    assert(q.process, q.errorMessage.to_s)
+    assert_equal('Parent One', q.to_s)
+
+    # More '!' than existing levels stay at the top-level property.
+    q = Query.new('project' => @p, 'property' => @p.task('p1.c1'),
+                  'propertyId' => '!!!', 'attributeId' => 'name')
+    assert(q.process, q.errorMessage.to_s)
+    assert_equal('Parent One', q.to_s)
+  end
+
 end
 
 end
