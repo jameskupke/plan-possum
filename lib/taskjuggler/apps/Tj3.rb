@@ -216,6 +216,9 @@ EOT
       if @reportIDs.empty? && @reportRegExpIDs.empty?
         return 1 if !tj.generateReports(@outputDir) || tj.errors > 0
       else
+        # generateReports() applies the --output-dir option; replicate it here
+        # for individually selected reports (issue #209).
+        tj.project.outputDir = @outputDir if @outputDir
         @reportIDs.each do |id|
           return 1 if !tj.generateReport(id, false)
         end
