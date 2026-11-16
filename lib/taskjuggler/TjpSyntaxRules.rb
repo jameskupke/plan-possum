@@ -6027,14 +6027,17 @@ EOT
     optional
     repeatable
 
-    pattern(%w( _gapduration !intervalDuration ), lambda {
-      @taskDependency.gapDuration = @val[1]
+    pattern(%w( _gapduration !optionalMinus !intervalDuration ), lambda {
+      # A negative value is a lead time: the dependency may overlap.
+      @taskDependency.gapDuration = @val[1] ? -@val[2] : @val[2]
     })
     doc('gapduration', <<'EOT'
 Specifies the minimum required gap between the start or end of a preceding
 task and the start of this task, or the start or end of a following task and
 the end of this task. This is calendar time, not working time. 7d means one
-week.
+week. A negative value is a lead time: the task may start the given amount
+of time before the referenced task end (or end that much after the
+referenced task start).
 EOT
        )
 
