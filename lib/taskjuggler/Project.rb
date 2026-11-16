@@ -1093,6 +1093,10 @@ class TaskJuggler
       computeResourceAvailabilities(scIdx, usedResources)
 
       Log.progress(0.81)
+      # The reported work of the time sheets must be turned into bookings
+      # before the task data is prepared for scheduling.
+      convertTimeSheetsToBookings(scIdx) if
+        scIdx == @attributes['trackingScenarioIdx']
       tasks.each { |task| task.prepareScheduling(scIdx) }
       Log.progress(0.82)
       tasks.each { |task| task.Xref(scIdx) }
@@ -1137,6 +1141,79 @@ class TaskJuggler
       end
       Log.exit('prepareScenario',
                "Preparing scenario #{scenario(scIdx).get('name')} completed")
+    end
+
+    # Convert the work values reported in the time sheets into bookings for
+    # the tracking scenario _scIdx_. The reported work is booked on the free
+    # working time slots of the resource prior to 'now', highest sheet
+    # priority first. The bookings are then handled like any other user
+    # provided booking. See the 'timesheet' documentation.
+    def convertTimeSheetsToBookings(scIdx)
+      nowIdx = dateToIdx(@attributes['now'])
+      @timeSheets.each do |sheet|
+        next unless sheet.scenarioIdx == scIdx
+
+        resource = sheet.resource
+        # The work attributes of the sheet are ignored when the resource has
+        # bookings that overlap the reported period.
+        ignored = false
+        @tasks.each do |task|
+          task['booking', scIdx].each do |booking|
+            if booking.resource == resource &&
+               booking.intervals.any? { |iv| iv.overlaps?(sheet.interval) }
+              ignored = true
+              break
+            end
+          end
+          break if ignored
+        end
+        next if ignored
+
+        # Only records for existing tasks that can carry bookings are
+        # converted. The records are processed by descending priority so
+        # that high priority tasks get the earliest slots.
+        records = sheet.records.each_with_index.select { |(record, _idx)|
+          record.task.is_a?(Task) && (record.work || 0) > 0 &&
+            (task = record.task)['forward', scIdx] &&
+            !task['milestone', scIdx] && !task['effortdone', scIdx] &&
+            !task['effortleft', scIdx]
+        }.sort_by { |(record, idx)| [ -record.priority, idx ] }
+        next if records.empty?
+
+        remaining = {}
+        records.each { |record, _| remaining[record] = record.work }
+        # Book the reported work on the free working time slots before 'now'.
+        bookedSlots = {}
+        startIdx = dateToIdx(sheet.interval.start)
+        endIdx = [ dateToIdx(sheet.interval.end), nowIdx ].min
+        startIdx.upto(endIdx - 1) do |idx|
+          next unless resource.bookable?(scIdx, idx)
+
+          pair = records.find { |record, _| remaining[record] > 0 }
+          next unless pair
+
+          (bookedSlots[pair[0].task] ||= []) << idx
+          remaining[pair[0]] -= 1
+        end
+
+        # Turn the booked slots into booking statements. Contiguous slots
+        # are combined into a single interval.
+        bookedSlots.each do |task, idxs|
+          intervals = []
+          idxs.each do |idx|
+            if !intervals.empty? && intervals.last.end == idxToDate(idx)
+              intervals.last.end = idxToDate(idx + 1)
+            else
+              intervals << TimeInterval.new(idxToDate(idx),
+                                            idxToDate(idx + 1))
+            end
+          end
+          booking = Booking.new(resource, task, intervals)
+          booking.sourceFileInfo =
+            sheet.records.find { |record| record.task == task }.sourceFileInfo
+          task.addBooking(scIdx, booking)
+        end
+      end
     end
 
     def finishScenario(scIdx)
