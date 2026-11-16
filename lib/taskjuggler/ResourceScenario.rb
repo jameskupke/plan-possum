@@ -177,6 +177,13 @@ class TaskJuggler
       @scoreboard[sbIdx].is_a?(Task)
     end
 
+    # Return true if the resource could have worked in the time slot
+    # _sbIdx_: It is working time, not blocked by a leave and not booked yet.
+    def bookable?(sbIdx)
+      initScoreboard unless @scoreboard
+      @scoreboard[sbIdx].nil?
+    end
+
     # Return the Task that this resource is booked for at the time specified
     # by _sbIdx_. If not booked to a task, nil is returned.
     def bookedTask(sbIdx)

@@ -243,7 +243,7 @@ class TaskJuggler
   # existing Resource.
   class TimeSheet
 
-    attr_accessor :sourceFileInfo
+    attr_accessor :sourceFileInfo, :records
     attr_reader :resource, :interval, :scenarioIdx
 
     def initialize(resource, interval, scenarioIdx)
