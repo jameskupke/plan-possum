@@ -3719,7 +3719,12 @@ EOT
         end
       end
       if @property.attributeDefinition(attrId).scenarioSpecific
-        @property.getAttribute(attrId, @scenarioIdx).reset
+        # Like any other value assignment, the reset must affect all derived
+        # scenarios as well. Otherwise they keep a stale inherited copy of the
+        # purged value (issue #289).
+        @project.scenario(@scenarioIdx).all.each do |sc|
+          @property.getAttribute(attrId, @project.scenarioIdx(sc)).reset
+        end
       else
         @property.getAttribute(attrId).reset
       end
@@ -3738,7 +3743,8 @@ list. The value of the enclosing property is not affected by purge.
 
 For scenario specific attributes, an optional scenario ID can be specified
 before the attribute ID. If it's missing, the default (first) scenario will be
-used.
+used. Like any other scenario specific attribute value, the reset also affects
+all scenarios derived from the specified one.
 EOT
        )
     arg(1, 'attribute', 'Any name of a list attribute')
