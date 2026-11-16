@@ -252,6 +252,7 @@ EOT
           absoluteFileName(@name) + '.html'
         end
       begin
+        createOutputDir(fileName)
         html.write(fileName)
       rescue IOError, SystemCallError
         error('write_html', "Cannot write to file #{fileName}.\n#{$!}",
@@ -277,6 +278,7 @@ EOT
       # separated file. Write to $stdout if the filename was set to '.'.
       begin
         fileName = (@name == '.' ? '.' : absoluteFileName(@name) + '.csv')
+        createOutputDir(fileName)
         CSVFile.new(csv, ';').write(fileName)
       rescue IOError, SystemCallError
         error('write_csv', "Cannot write to file #{fileName}.\n#{$!}",
@@ -300,6 +302,7 @@ EOT
         else
           fileName = @name
           fileName += a('definitions').include?('project') ? '.tjp' : '.tji'
+          createOutputDir(fileName)
           File.open(fileName, 'w') { |f| f.write(@content.to_tjp) }
         end
       rescue IOError, SystemCallError
@@ -323,6 +326,7 @@ EOT
           $stdout.write(@content.to_mspxml)
         else
           fileName = absoluteFileName(@name) + '.xml'
+          createOutputDir(fileName)
           File.open(fileName, 'w') { |f| f.write(@content.to_mspxml) }
         end
       rescue IOError, SystemCallError
@@ -341,8 +345,9 @@ EOT
       end
 
       begin
-        f = @name == '.' ? $stdout :
-          File.new(absoluteFileName(@name) + '.xml', 'w')
+        fileName = absoluteFileName(@name) + '.xml'
+        createOutputDir(fileName)
+        f = @name == '.' ? $stdout : File.new(fileName, 'w')
         f.puts "#{@content.to_niku}"
       rescue IOError, SystemCallError
         error('write_niku', "Cannot write to file #{@name}.\n#{$!}",
@@ -360,8 +365,9 @@ EOT
       end
 
       begin
-        f = @name == '.' ? $stdout :
-          File.new(absoluteFileName(@name) + '.ics', 'w')
+        fileName = absoluteFileName(@name) + '.ics'
+        createOutputDir(fileName)
+        f = @name == '.' ? $stdout : File.new(fileName, 'w')
         f.puts "#{@content.to_iCal}"
       rescue IOError, SystemCallError
         error('write_ical', "Cannot write to file #{@name}.\n#{$!}",
@@ -379,8 +385,9 @@ EOT
       end
 
       begin
-        f = @name == '.' ? $stdout :
-          File.new(absoluteFileName(@name), 'w')
+        fileName = absoluteFileName(@name)
+        createOutputDir(fileName)
+        f = @name == '.' ? $stdout : File.new(fileName, 'w')
         f.puts "#{@content.to_ctags}"
       rescue IOError, SystemCallError
         error('write_ctags', "Cannot write to file #{@name}.\n#{$!}",
@@ -463,6 +470,12 @@ EOT
               'File names may not contain any of the following characters: ' +
               '\?%*:|\"<>', sourceFileInfo)
       end
+    end
+
+    # Reports may be written into a directory that does not exist yet. Create
+    # the directory (including intermediate ones) before opening the file.
+    def createOutputDir(fileName)
+      FileUtils.mkdir_p(File.dirname(fileName))
     end
 
     def absoluteFileName?(name)
