@@ -208,22 +208,30 @@ class TaskJuggler
         iv.end = iv.endDate.beginOfWeek(@project['weekStartsMonday'])
         period = 60 * 60 * 24 * 7
         upper = false
-      when 'monthlymax'
+      when 'monthlymax', 'monthlymin'
         iv.start = iv.startDate.beginOfMonth
         iv.end = iv.endDate.beginOfMonth
-        # We use 30 days ivs here. This will cause the iv to drift
-        # away from calendar months. But it's better than using 30.4167 which
-        # does not align with day boundaries.
-        period = 60 * 60 * 24 * 30
-        upper = true
-      when 'monthlymin'
-        iv.start = iv.startDate.beginOfMonth
-        iv.end = iv.endDate.beginOfMonth
-        # We use 30 days ivs here. This will cause the iv to drift
-        # away from calendar months. But it's better than using 30.4167 which
-        # does not align with day boundaries.
-        period = 60 * 60 * 24 * 30
-        upper = false
+        # Calendar months have different lengths. A fixed period would make
+        # the limit slots drift across calendar month boundaries (issue #204).
+        # So we use one limit per calendar month instead.
+        upper = (name == 'monthlymax')
+        @limits.delete_if do |l|
+          l.name == name && l.resource == resource &&
+            l.interval.startDate >= iv.startDate &&
+            l.interval.endDate <= iv.endDate
+        end
+        monthStart = iv.startDate
+        while monthStart < iv.endDate
+          monthEnd = monthStart.sameTimeNextMonth
+          @limits << Limit.new(
+            name,
+            ScoreboardInterval.new(@project['start'],
+                                   @project['scheduleGranularity'],
+                                   monthStart, monthEnd),
+            (monthEnd - monthStart).to_i, value, upper, resource)
+          monthStart = monthEnd
+        end
+        return
       when 'maximum'
         period = iv.duration
         upper = true

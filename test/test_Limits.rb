@@ -161,6 +161,24 @@ class TestLimits < Test::Unit::TestCase
     assert(!l.ok?(nil, true, r))
   end
 
+  # Regression test for issue #204: monthly limits must follow calendar
+  # months. With the old fixed 30-day periods, the counter for January
+  # overflowed into a slot shared with February.
+  def test_monthlymax
+    l = Limits.new
+    l.setProject(@p)
+    l.setLimit('monthlymax', 2)
+    # Two slots late in the 31-day month of January use up the January budget.
+    l.inc(dateToIdx('2009-01-31-10:00'))
+    l.inc(dateToIdx('2009-01-31-11:00'))
+    assert(!l.ok?(dateToIdx('2009-01-31-12:00')))
+    # February must still have its full budget.
+    assert(l.ok?(dateToIdx('2009-02-01-10:00')))
+    l.inc(dateToIdx('2009-02-01-10:00'))
+    l.inc(dateToIdx('2009-02-01-11:00'))
+    assert(!l.ok?(dateToIdx('2009-02-01-12:00')))
+  end
+
   private
 
   def dateToIdx(date)

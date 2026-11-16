@@ -33,13 +33,13 @@ task tasks "Tasks" {
     effort 45d
     allocate c
     limits { monthlymax 15d }
-    ${FixEnd "2007-11-15-18:00"}
+    ${FixEnd "2007-11-16-18:00"}
   }
   task t4 "7h/day 4d/week 15d/months" {
     effort 50d
     allocate d
     limits { dailymax 7h weeklymax 4d monthlymax 15d }
-    ${FixEnd "2007-12-04-15:00"}
+    ${FixEnd "2007-12-05-15:00"}
   }
 }
 
