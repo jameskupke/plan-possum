@@ -3935,7 +3935,12 @@ EOT
          )
 
     singlePattern('_duration')
-    descr('The duration of a task')
+    descr(<<'EOT'
+The duration of the task. This is the amount of working time between the
+start and the end of the task. It is working time, not calendar time.
+Non-working time such as nights, weekends or holidays is not counted.
+EOT
+         )
 
     singlePattern('_duties')
     descr(<<'EOT'

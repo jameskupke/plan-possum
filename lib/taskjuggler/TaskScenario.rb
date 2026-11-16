@@ -1336,9 +1336,13 @@ class TaskJuggler
     # The duration of the task. After scheduling, it can be determined for
     # all tasks. Also for those who did not have a 'duration' attribute.
     def query_duration(query)
+      # The task duration is reported as working time, in the same units as
+      # the effort. Calendar time between start and end is converted to
+      # working time first.
       query.sortable = query.numerical = duration =
-        (@end - @start) / (60 * 60 * 24)
-      query.string = query.scaleDuration(duration)
+        @project.convertToDailyLoad(calcLength(@start, @end) *
+                                    @project['scheduleGranularity'])
+      query.string = query.scaleLoad(duration)
     end
 
     # The completed (as of 'now') effort allocated for the task in the
