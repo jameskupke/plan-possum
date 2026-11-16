@@ -156,10 +156,13 @@ class TaskJuggler
       query.scopeProperty = scopeProperty
 
       # Remove all properties that the user wants to have hidden.
+      hidden = []
       if hideExpr
         list.delete_if do |property|
           query.property = property
-          hideExpr.eval(query)
+          delete = hideExpr.eval(query)
+          hidden << property if delete
+          delete
         end
       end
 
@@ -191,7 +194,8 @@ class TaskJuggler
           parent = property
           while (parent = parent.parent)
             parents << parent unless list.include?(parent) ||
-                                     parents.include?(parent)
+                                     parents.include?(parent) ||
+                                     hidden.include?(parent)
             break if parent == root
           end
         end
