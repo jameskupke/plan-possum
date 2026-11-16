@@ -1,0 +1,32 @@
+project prj "NegativeGapDuration" "1.0" 2026-01-05 +2w
+
+include "checks.tji"
+
+# Issue #312: a negative gapduration is a lead time. Task b may start
+# 2 days before the end of task a.
+
+task a "A" {
+  start 2026-01-05
+  duration 4d
+  ${FixTask "2026-01-05" "2026-01-09"}
+}
+
+task b "B" {
+  depends a { gapduration -2d }
+  duration 2d
+  ${FixTask "2026-01-07" "2026-01-09"}
+}
+
+# Positive control: plain gapduration behaves as before.
+task c "C" {
+  depends b { gapduration 1d }
+  duration 2d
+  ${FixTask "2026-01-10" "2026-01-12"}
+}
+
+# Negative gapduration with 'precedes': d may end 1 day after c starts.
+task d "D" {
+  precedes c { gapduration -1d }
+  duration 1d
+  ${FixTask "2026-01-10" "2026-01-11"}
+}

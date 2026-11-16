@@ -533,9 +533,9 @@ class TaskJuggler
         task = dependency.task
         limit = task[dependency.onEnd ? 'end' : 'start', @scenarioIdx]
         next if limit.nil?
-        if @start < limit ||
-           (dependency.gapDuration > 0 &&
-            limit + dependency.gapDuration > @start) ||
+        # A negative gapduration (lead) relaxes the dependency, so the gap
+        # must be part of the limit check.
+        if @start < limit + dependency.gapDuration ||
            (dependency.gapLength > 0 &&
             calcLength(limit, @start) < dependency.gapLength)
           error('task_pred_before',
@@ -556,9 +556,7 @@ class TaskJuggler
         task = dependency.task
         limit = task[dependency.onEnd ? 'end' : 'start', @scenarioIdx]
         next if limit.nil?
-        if limit < @end ||
-           (dependency.gapDuration > 0 &&
-            limit - dependency.gapDuration < @end) ||
+        if limit - dependency.gapDuration < @end ||
            (dependency.gapLength > 0 &&
             calcLength(@end, limit) < dependency.gapLength)
           error('task_succ_after',
@@ -1189,7 +1187,8 @@ class TaskJuggler
         end
 
         # Determine the end date of a 'duration' gap.
-        if dateAfterLengthGap > potentialStartDate + dependency.gapDuration
+        if (gapLength > 0 || dependency.gapDuration >= 0) &&
+           dateAfterLengthGap > potentialStartDate + dependency.gapDuration
           potentialStartDate = dateAfterLengthGap
         else
           potentialStartDate += dependency.gapDuration
@@ -1247,7 +1246,8 @@ class TaskJuggler
         end
 
         # Determine the end date of a 'duration' gap.
-        if dateBeforeLengthGap < potentialEndDate - dependency.gapDuration
+        if (gapLength > 0 || dependency.gapDuration >= 0) &&
+           dateBeforeLengthGap < potentialEndDate - dependency.gapDuration
           potentialEndDate = dateBeforeLengthGap
         else
           potentialEndDate -= dependency.gapDuration
