@@ -613,7 +613,7 @@ class TaskJuggler
       if @property.container? && includeKids
         @property.kids.each do |child|
           amount += child.turnover(@scenarioIdx, startIdx, endIdx, account,
-                                   task)
+                                   task, includeKids)
         end
       else
         if task
