@@ -18,6 +18,9 @@ require 'test/unit'
 
 require 'taskjuggler/ProjectFileScanner'
 require 'taskjuggler/MessageHandler'
+# Needed because ProjectFileScanner and the DATE token use them directly.
+require 'taskjuggler/Log'
+require 'taskjuggler/TjTime'
 
 class TaskJuggler
 
@@ -169,6 +172,29 @@ EOT
     ]
 
     check(text, ref, macros)
+  end
+
+  def test_string_keeps_hash_lines
+    # '#' lines are comments in :tjp mode only. Inside a string token (e. g.
+    # a -8<- cut-mark string used for status details), they are content and
+    # must survive so rich-text enumerations ('# item') keep working.
+    # See TaskJuggler issue #202.
+    text = <<'EOT'
+# comment outside a string
+-8<-
+# Enum item one
+# Enum item two
+->8-
+EOT
+
+    ref = [
+      # The scanner reports the first content line for cut-mark strings,
+      # not the -8<- line.
+      [:STRING, "# Enum item one\n# Enum item two\n", 3],
+      [:eof, '<END>', 6]
+    ]
+
+    check(text, ref)
   end
 
   private
