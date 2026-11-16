@@ -1,7 +1,7 @@
 "Name";"journal";"journal_sub";"status_up";"status_down";"alerts_down"
 "R1";"[Green]T2 (ID: t1.t2)
 
-Work: 60% (0%) Remaining: 6.0d (5.0d)
+Work: 60% Remaining: 6.0d (0.0d)
 
 All good
 
@@ -13,7 +13,7 @@ Work is progressing well
 
 [Green]T2 (ID: t1.t2)
 
-Work: 100% (0%) Remaining: 1.0d (5.0d)
+Work: 100% (40%) Remaining: 1.0d (0.0d)
 
 All ok
 
@@ -21,7 +21,7 @@ Reported on 2011-08-15 by R1
 
 [Yellow]T3 (ID: t1.t3)
 
-Work: 20% (0%) Remaining: 2.0d (0.0d)
+Work: 20% Remaining: 2.0d (0.0d)
 
 Helped out
 

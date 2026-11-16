@@ -1150,6 +1150,8 @@ class TaskJuggler
     # provided booking. See the 'timesheet' documentation.
     def convertTimeSheetsToBookings(scIdx)
       nowIdx = dateToIdx(@attributes['now'])
+      # Converted work per task across all sheets, capped at the task effort.
+      convertedSlots = Hash.new(0)
       @timeSheets.each do |sheet|
         next unless sheet.scenarioIdx == scIdx
 
@@ -1189,10 +1191,20 @@ class TaskJuggler
         startIdx.upto(endIdx - 1) do |idx|
           next unless resource.bookable?(scIdx, idx)
 
-          pair = records.find { |record, _| remaining[record] > 0 }
+          # Never book more converted work than the task's effort. Sheets may
+          # legitimately report more work than was scheduled (upstream treats
+          # the excess as overbooked effort without a warning), so the excess
+          # is silently capped instead of turning into a booking that would
+          # trip the overbooked_effort check.
+          pair = records.find { |record, _|
+            remaining[record] > 0 &&
+              ((task = record.task)['effort', scIdx] <= 0 ||
+               convertedSlots[task] < task['effort', scIdx])
+          }
           next unless pair
 
           (bookedSlots[pair[0].task] ||= []) << idx
+          convertedSlots[pair[0].task] += 1
           remaining[pair[0]] -= 1
         end
 
