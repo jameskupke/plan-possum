@@ -44,6 +44,8 @@ class TaskJuggler
       @lastBookedSlot = nil
       # Same but for each assigned resource.
       @lastBookedSlots = {}
+      # The indexes of the slots that were booked over a leave (overbooked).
+      @overbookedSlots = []
 
       # First available slot of the resource.
       @minslot = nil
@@ -66,6 +68,7 @@ class TaskJuggler
     # initializes variables used during the scheduling process.
     def prepareScheduling
       @effort = 0
+      @overbookedSlots = []
       initScoreboard if @property.leaf?
     end
 
@@ -252,6 +255,9 @@ class TaskJuggler
           end
           return false
         end
+        # A booking over a leave slot is an overbooking. We need to remember
+        # those slots so that the reports can flag them as such.
+        @overbookedSlots << sbIdx if (val & 0x3C) != 0
       end
 
       book(sbIdx, booking.task, true)
@@ -606,6 +612,22 @@ class TaskJuggler
                                     @project['scheduleGranularity']) *
                                     @efficiency
       end
+    end
+
+    # Returns the work that was booked over leave slots (overbooked) of the
+    # resource and its children weighted by their efficiency.
+    def getOverbookedWork(startIdx, endIdx)
+      work = 0.0
+      if @property.container?
+        @property.kids.each do |resource|
+          work += resource.getOverbookedWork(@scenarioIdx, startIdx, endIdx)
+        end
+      elsif @scoreboard && !@overbookedSlots.empty?
+        slots = @overbookedSlots.count { |idx| idx >= startIdx && idx < endIdx }
+        work = @project.convertToDailyLoad(
+                 slots * @project['scheduleGranularity']) * @efficiency
+      end
+      work
     end
 
     def turnover(startIdx, endIdx, account, task = nil, includeKids = false)

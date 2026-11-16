@@ -364,6 +364,8 @@ p.tj_journal {
 .busy2 { background-color:#eb3636; }
 .loaded1 { background-color:#ff9b9b; }
 .loaded2 { background-color:#eb8f8f; }
+.overbooked1 { background-color:#9b3bff; }
+.overbooked2 { background-color:#8727eb; }
 .free1 { background-color:#a5ffb4; }
 .free2 { background-color:#98eba6; }
 .offduty1 { background-color:#bdbdaa; }

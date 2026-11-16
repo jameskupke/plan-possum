@@ -997,6 +997,10 @@ class TaskJuggler
         query.attributeId = 'freework'
         query.process
         freeLoad = query.to_num
+        # Get the load that was booked over leave slots (overbooked).
+        overbookedLoad = line.property.getOverbookedWork(query.scenarioIdx,
+                                                         query.startIdx,
+                                                         query.endIdx)
         case columnDef.content
         when 'empty'
           # We only generate cells will different background colors.
@@ -1041,7 +1045,11 @@ class TaskJuggler
                             end
                           end
                         else
-                          if workLoad > 0.0 && freeLoad == 0.0
+                          if overbookedLoad > 0.0
+                            # The cell contains work that was booked over a
+                            # leave. Report it as overbooked time.
+                            'overbooked'
+                          elsif workLoad > 0.0 && freeLoad == 0.0
                             'busy'
                           elsif workLoad > 0.0 && freeLoad > 0.0
                             'loaded'
@@ -1064,6 +1072,7 @@ class TaskJuggler
 
       legend.addCalendarItem('Resource is fully loaded', 'busy1')
       legend.addCalendarItem('Resource is partially loaded', 'loaded1')
+      legend.addCalendarItem('Resource has overbooked time', 'overbooked1')
       legend.addCalendarItem('Resource is available', 'free')
       legend.addCalendarItem('Off duty time', 'offduty')
     end
