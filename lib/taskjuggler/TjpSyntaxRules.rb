@@ -1756,9 +1756,8 @@ EOT
     })
     doc('hideaccount', <<'EOT'
 Do not include accounts that match the specified [[logicalexpression|logical
-expression]]. If the report is sorted in ''''tree'''' mode (default) then
-enclosing accounts are
-listed even if the expression matches the account.
+expression]]. In ''''tree'''' mode (default) the enclosing accounts of listed
+accounts are still listed, unless they are hidden by this expression as well.
 EOT
        )
     also(%w( sortaccounts ))
@@ -1780,8 +1779,8 @@ EOT
     })
     doc('hideresource', <<'EOT'
 Do not include resources that match the specified [[logicalexpression|logical
-expression]]. If the report is sorted in ''''tree'''' mode (default) then
-enclosing resources are listed even if the expression matches the resource.
+expression]]. In ''''tree'''' mode (default) the enclosing resources of listed
+resources are still listed, unless they are hidden by this expression as well.
 EOT
        )
     also(%w( sortresources ))
@@ -1793,8 +1792,8 @@ EOT
     })
     doc('hidetask', <<'EOT'
 Do not include tasks that match the specified [[logicalexpression|logical
-expression]]. If the report is sorted in ''''tree'''' mode (default) then
-enclosing tasks are listed even if the expression matches the task.
+expression]]. In ''''tree'''' mode (default) the enclosing tasks of listed
+tasks are still listed, unless they are hidden by this expression as well.
 EOT
        )
     also(%w( sorttasks ))
