@@ -69,7 +69,8 @@ class TaskJuggler
 
       # We no longer have a controlling terminal, so these are useless.
       $stdin.reopen('/dev/null')
-      $stdout.reopen(StringIO.new)
+      # IO#reopen only accepts a path or a real IO, not a StringIO.
+      $stdout.reopen('/dev/null', 'w')
       $stderr.reopen($stdout)
 
       info('daemon_pid',
