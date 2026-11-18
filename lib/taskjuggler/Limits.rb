@@ -27,7 +27,12 @@ class TaskJuggler
     class Limit
 
       attr_accessor :resource
-      attr_reader :name, :interval, :upper
+      attr_reader :name, :interval, :upper, :value
+
+      # Public wrapper for the private index translation.
+      def sbIndex(index)
+        idxToSbIdx(index)
+      end
 
       # To create a new Limit object, the Interval +interval+ and the
       # period duration (+period+ in seconds) must be specified. This creates

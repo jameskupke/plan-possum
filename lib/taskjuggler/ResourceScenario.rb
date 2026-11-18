@@ -831,6 +831,35 @@ class TaskJuggler
       end
     end
 
+    # Count free work slots that are within the resource's upper work limits.
+    # Slots beyond a limit are not working time for this resource.
+    def getWorkableFreeSlots(startIdx, endIdx)
+      limits = @property['limits', @scenarioIdx]
+      return getFreeSlots(startIdx, endIdx) unless limits &&
+                                                   !limits.limits.empty?
+
+      upperLimits = limits.limits.select(&:upper)
+      return getFreeSlots(startIdx, endIdx) if upperLimits.empty?
+
+      initScoreboard unless @scoreboard
+      seen = Hash.new(0)
+      count = 0
+      startIdx.upto(endIdx - 1) do |idx|
+        val = @scoreboard[idx]
+        next unless val.nil? || val.is_a?(Task)
+
+        limited = false
+        upperLimits.each do |limit|
+          next unless limit.interval.contains?(idx)
+          key = [ limit, limit.sbIndex(idx) ]
+          seen[key] += 1
+          limited = true if seen[key] > limit.value
+        end
+        count += 1 if val.nil? && !limited
+      end
+      count
+    end
+
     # Count the regular work time slots between the start and end index that
     # have been blocked by leaves.
     def getTimeOffSlots(startIdx, endIdx)
