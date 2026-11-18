@@ -79,7 +79,7 @@ class TaskJuggler
                                         @report.get('rollupResource'),
                                         @report.get('openNodes'))
       # Prepare a template for the Query we will use to get all the data.
-      scenarioIdx = a('scenarios')[0]
+      scenarioIdx = @project['trackingScenarioIdx']
       queryAttrs = { 'project' => @project,
                      'scopeProperty' => nil,
                      'scenarioIdx' => scenarioIdx,
