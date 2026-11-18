@@ -339,7 +339,7 @@ class TaskJuggler
       startIdx = project.dateToIdx(@interval.start)
       endIdx = project.dateToIdx(@interval.end)
       @resource.getAllocatedSlots(@scenarioIdx, startIdx, endIdx, nil) +
-        @resource.getFreeSlots(@scenarioIdx, startIdx, endIdx)
+        @resource.getWorkableFreeSlots(@scenarioIdx, startIdx, endIdx)
     end
 
     # Converts allocation percentage into time slots.
