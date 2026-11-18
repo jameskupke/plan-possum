@@ -233,7 +233,7 @@ class TaskJuggler
       sec, min, hour, day, month, year = localtime.to_a
       sec = min = hour = 0
       day = 1
-      month = ((month - 1) % 3 ) + 1
+      month = ((month - 1) / 3) * 3 + 1
       TjTime.new([ year, month, day, hour, min, sec, 0 ])
     end
 

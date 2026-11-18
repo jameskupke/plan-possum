@@ -128,5 +128,16 @@ class TestTjTime < Test::Unit::TestCase
                    TaskJuggler::TjTime.new(p[0]).nextDayOfWeek(p[1]))
     end
   end
+
+  def test_beginOfQuarter
+    expected = [ 1, 1, 1, 4, 4, 4, 7, 7, 7, 10, 10, 10 ]
+    expected.each_with_index do |month, i|
+      t = TaskJuggler::TjTime.new([ 2016, i + 1, 15, 10, 30, 45 ]).
+          beginOfQuarter
+      assert_equal("2016-#{format('%02d', month)}-01 00:00:00",
+                   t.to_s('%Y-%m-%d %H:%M:%S'),
+                   "month #{i + 1}")
+    end
+  end
 end
 
