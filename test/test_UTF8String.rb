@@ -82,6 +82,22 @@ class TestUTF8String < Test::Unit::TestCase
     end
   end
 
+  def test_forceUTF8Encoding_binary_decoded_mail_body
+    # Mail#body.decoded returns BINARY strings that hold UTF-8 bytes.
+    body = "TimeSheetReport 1\r\nhälfte".b
+    result = body.forceUTF8Encoding
+    assert_equal(Encoding::UTF_8, result.encoding)
+    assert_equal("TimeSheetReport 1\nhälfte", result)
+    assert_equal(true, result.valid_encoding?)
+
+    # Genuinely broken bytes must still be reported.
+    broken = "h\xfflfte".b
+    err = assert_raise(Encoding::UndefinedConversionError) do
+      broken.forceUTF8Encoding
+    end
+    assert_match(/UTF-8 encoding error in line 1/, err.message)
+  end
+
 end
 
 

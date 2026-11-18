@@ -131,9 +131,14 @@ class String
       # clean-up.
       gsub(/\r\n/, "\n")
     else
+      # Mail#body.decoded returns BINARY strings that may hold valid UTF-8
+      # bytes. encode('UTF-8') from BINARY fails on bytes > 0x7F, so treat
+      # those bytes as UTF-8 before normalizing newlines.
+      str = dup.force_encoding(Encoding::UTF_8)
+      str = self unless encoding == Encoding::BINARY && str.valid_encoding?
       begin
         # Ensure that the text has LF line ends and is UTF-8 encoded.
-        encode('UTF-8', :universal_newline => true)
+        str.encode('UTF-8', :universal_newline => true)
       rescue
         # The encoding of the String is broken. Find the first broken line and
         # report it.
