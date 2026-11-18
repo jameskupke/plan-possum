@@ -32,8 +32,8 @@ class TaskJuggler
 
     # This is the entry node.
     def rule_richtext
-      pattern(%w( !sections . ), lambda {
-        RichTextElement.new(@richTextI, :richtext, @val[0])
+      pattern(%w( !blankLines !sections . ), lambda {
+        RichTextElement.new(@richTextI, :richtext, @val[1])
       })
     end
 
