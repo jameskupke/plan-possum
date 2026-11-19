@@ -1,0 +1,7 @@
+project test "Test" "1.0" 2026-01-01 +1m {
+  scenario plan "Plan" {
+    scenario delayed "Delayed"
+  }
+# MARK: error 6 scenario_multiple_toplevel
+  scenario actual "Actual"
+}

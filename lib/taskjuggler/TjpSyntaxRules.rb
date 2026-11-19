@@ -5204,10 +5204,22 @@ EOT
                 'Scenarios must be defined before a tracking scenario is set.')
         end
       end
-      @project.scenarios.clearProperties if @property.nil?
+      if @property.nil?
+        # Only replace the auto-created default scenario; clearing all
+        # scenarios here would silently discard user-declared ones.
+        default = @project.defaultScenario
+        if @project.scenarios[default.id] == default
+          @project.scenarios.removeProperty(default)
+        end
+      end
       if @project.scenario(@val[1])
         error('scenario_exists',
               "Scenario #{@val[1]} has already been defined.",
+              @sourceFileInfo[1])
+      end
+      if @property.nil? && @project.scenarios.topLevelItems > 0
+        error('scenario_multiple_toplevel',
+              'Only one top-level scenario is allowed.',
               @sourceFileInfo[1])
       end
       @property = Scenario.new(@project, @val[1], @val[2], @property)
