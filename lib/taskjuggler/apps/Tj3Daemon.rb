@@ -101,17 +101,19 @@ EOT
       broker.logStdIO = !@daemonize
 
       if @webServer
-        webdCommand = "tj3webd --webserver-port #{@webServerPort} " +
-                               "--pidfile #{@webdPidFile}"
+        # webd must reach this broker (rc + CLI port), not its default 8474.
+        webdArgs = [ '--webserver-port', @webServerPort.to_s,
+                     '--pidfile', @webdPidFile,
+                     '--port', broker.port.to_s, '--urifile', @uriFile ]
         # Also start the web server as a separate process. We keep the PID, so
         # we can terminate that process again when we exit the daemon.
         begin
-          system('tj3webd', '--webserver-port', @webServerPort.to_s,
-                 '--pidfile', @webdPidFile)
+          system('tj3webd', *webdArgs)
         rescue
           error('tj3webd_start_failed', "Could not start tj3webd: #{$!}")
         end
-        info('web_server_started', "Web server started as '#{webdCommand}'")
+        info('web_server_started',
+             "Web server started as 'tj3webd #{webdArgs.join(' ')}'")
       end
 
       broker.start
