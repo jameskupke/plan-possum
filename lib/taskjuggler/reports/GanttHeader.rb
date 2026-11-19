@@ -135,12 +135,22 @@ class TaskJuggler
         w = (xR = @chart.dateToX(nextT).to_i - 1) - (x = @chart.dateToX(t).to_i)
         # We collect the positions of the large grid scale marks for later use
         # in the chart.
+        labelStyle = nil
         if scale == @largeScale
           @gridLines << xR
+          # Align labels of edge cells toward the visible window part (#72).
+          if x < 0 && xR > @chart.width
+            labelStyle = "margin-left:#{-x}px; width:#{@chart.width - 6}px; "
+          elsif x < 0
+            labelStyle = 'text-align:right; '
+          elsif xR > @chart.width
+            labelStyle = 'text-align:left; '
+          end
         else
           @cellStartDates << t
         end
-        scale << GanttHeaderScaleItem.new(t.to_s(timeformat), x, y, w, h)
+        scale << GanttHeaderScaleItem.new(t.to_s(timeformat), x, y, w, h,
+                                          labelStyle)
         t = nextT
       end
       # Add the end date of the last cell when generating the small scale.
