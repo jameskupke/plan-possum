@@ -80,7 +80,7 @@ class TaskJuggler
 
       begin
         @server.mount('/taskjuggler', ReportServlet,
-                      [ @authKey, @host, @port, @uri ])
+                      [ @authKey, @host, @port, @uriFile ])
       rescue
         fatal('broker_page_mount_failed',
               "Cannot mount WEBrick broker page: #{$!}")

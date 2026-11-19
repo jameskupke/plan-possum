@@ -99,11 +99,11 @@ EOT
 
     include DaemonConnectorMixin
 
-    def initialize(authKey, host, port, uri)
+    def initialize(authKey, host, port, uriFile)
       @authKey = authKey
       @host = host
       @port = port
-      @uri = uri
+      @uriFile = uriFile
       @unsafeMode = true
 
       @broker = connectDaemon

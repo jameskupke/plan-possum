@@ -28,7 +28,7 @@ class TaskJuggler
       @authKey = options[0]
       @host = options[1]
       @port = options[2]
-      @uri = options[3]
+      @uriFile = options[3]
     end
 
     def self.get_instance(config, options)
@@ -67,12 +67,12 @@ class TaskJuggler
 
     def connectToBroker
       begin
-        broker = DaemonConnector.new(@authKey, @host, @port, @uri)
+        broker = DaemonConnector.new(@authKey, @host, @port, @uriFile)
       rescue
         error('cannot_connect_broker',
               "Cannot connect to the TaskJuggler daemon: #{$!}\n" +
               "Please make sure you have tj3d running and listening " +
-              "on port #{@port} or URI '#{@uri}'.")
+              "on port #{@port} or URI file '#{@uriFile}'.")
       end
 
       broker
