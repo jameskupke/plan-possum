@@ -215,7 +215,11 @@ class TaskJuggler
         upper = false
       when 'monthlymax', 'monthlymin'
         iv.start = iv.startDate.beginOfMonth
-        iv.end = iv.endDate.beginOfMonth
+        # Include the month that contains the interval end. Truncating the
+        # end to its month start dropped the last month's limit whenever the
+        # interval ends inside a month (issue #169).
+        lastMonth = iv.endDate.beginOfMonth
+        iv.end = iv.endDate > lastMonth ? lastMonth.sameTimeNextMonth : lastMonth
         # Calendar months have different lengths. A fixed period would make
         # the limit slots drift across calendar month boundaries (issue #204).
         # So we use one limit per calendar month instead.

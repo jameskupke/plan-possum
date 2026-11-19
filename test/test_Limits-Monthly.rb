@@ -26,6 +26,9 @@ class TaskJuggler
 # calendar months, not to fixed 30-day periods that drift across month
 # boundaries. With a 1.5d monthly limit, 31-day months must never be
 # over-committed and the 31st must not steal the budget of the next month.
+# Since the fix for issue #169 the last (partial) month of the project is
+# limited too, so only 3 x 1.5d = 4.5d of the 5d effort fit and the task
+# must be reported as runaway instead of over-allocating March.
 class TestLimitsMonthly < Test::Unit::TestCase
 
   TJP = <<'EOT'
@@ -51,16 +54,20 @@ EOT
   def test_monthlymax_never_exceeds_calendar_month
     TaskJuggler::TjTime.setTimeZone('UTC')
     (mh = TaskJuggler::MessageHandlerInstance.instance).reset
+    mh.outputLevel = :none
+    mh.trapSetup = true
     tj = TaskJuggler.new
     file = File.join(Dir.mktmpdir, 'monthly-limit.tjp')
     File.write(file, TJP)
     assert(tj.parse([ file ]), 'Parser failed')
-    assert(tj.schedule, 'Scheduler failed')
+    # The project ends inside March 2017. All three months are capped at
+    # 1.5d, so 0.5d of the effort does not fit (issue #169).
+    assert_raise(TaskJuggler::TjRuntimeError) { tj.schedule }
     out = captureStdout do
       assert(tj.generateReports(File.dirname(file)),
              'Report generation failed')
     end
-    assert(mh.messages.empty?, mh.to_s)
+    assert(mh.messages.any? { |m| m.id == 'sched_runaway' }, mh.to_s)
 
     rows = CSVFile.new.parse(out)
     header = rows[0]
@@ -75,11 +82,16 @@ EOT
     end
 
     # January (31 days) must be limited to 1.5d, one full and one half day,
-    # and must not borrow budget from February.
+    # and must not borrow budget from February. March, the last (partial)
+    # month, must be limited as well (issue #169).
     assert_equal(1.5, months['Jan 2017'])
     assert_equal(1.5, months['Feb 2017'])
-    # The total effort must still be fully allocated.
-    assert_equal(5.0, total)
+    assert_equal(1.5, months['Mar 2017'])
+    # Only the capped 3 x 1.5d fit into the project; the remaining 0.5d is
+    # reported as runaway above.
+    assert_equal(4.5, total)
+  ensure
+    mh.trapSetup = false
   end
 
   private
