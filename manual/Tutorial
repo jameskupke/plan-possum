@@ -373,11 +373,13 @@ priority definition.
 
 The work on the database coupling should not start before the
 specification has been finished. So we again use the [[depends]]
-attribute to let TaskJuggler know about this. This time we use two
-exclamation marks for the relative ID. The first one puts us in the
-scope of the enclosing software task. The second one is to get into
-the AcSo scope that contains the spec tasks. For a change, we
-[[allocate]] resources directly without using a macro.
+attribute to let TaskJuggler know about this. As the software task
+example above shows, the dependency is declared just once in the
+enclosing software task. All subtasks of software inherit it, so the
+database task needs no depends attribute of its own. The relative ID
+''''!spec'''' uses a single exclamation mark. It puts us in the scope
+of the enclosing AcSo task that contains the spec task. For a change,
+we [[allocate]] resources directly without using a macro.
 
 <[example file="tutorial" tag="gui"]>
 

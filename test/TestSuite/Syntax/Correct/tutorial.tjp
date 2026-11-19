@@ -218,8 +218,10 @@ task AcSo "Accounting Software" {
     priority 1000
 # *** EXAMPLE: software -
 
+# *** EXAMPLE: software +
     # All subtasks depend on the specification task.
     depends !spec
+# *** EXAMPLE: software -
 
     responsible dev1
 # *** EXAMPLE: software +
