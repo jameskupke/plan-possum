@@ -364,8 +364,14 @@ class TaskJuggler
       else
         title = +''
       end
+      # JS-escape for a single-quoted literal; raw newlines/quotes break the
+      # onclick handler, and HTML entities get double-escaped (issue #124).
+      jsTitle = title.gsub(/[\\'\n\r"]/) do |c|
+        { '\\' => '\\\\', "'" => "\\'", "\n" => '\n',
+          "\r" => '\r', '"' => '\x22' }[c]
+      end
       trigger['onclick'] = "TagToTip('ID#{trigger.object_id}', " +
-                           "TITLE, '#{title.gsub(/'/, '&apos;')}')"
+                           "TITLE, '#{jsTitle}')"
       trigger['style'] = trigger['style'] ? trigger['style'] : 'cursor:help; '
       hook << (ltDiv = XMLElement.new('div',
                                       'class' => 'tj_tooltip_box',
