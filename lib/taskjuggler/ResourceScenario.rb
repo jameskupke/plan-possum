@@ -468,7 +468,7 @@ class TaskJuggler
       if query.revenueAccount
         query.sortable = query.numerical = revenue =
           turnover(query.startIdx, query.endIdx, query.revenueAccount,
-                   query.scopeProperty)
+                   query.scopeProperty, true)
         query.string = query.currencyFormat.format(revenue)
       else
         query.string = 'No \'balance\' defined!'
