@@ -472,7 +472,7 @@ class TaskJuggler
       ]
       attrs.each { |a| @reports.addAttributeType(AttributeDefinition.new(*a)) }
 
-      Scenario.new(self, 'plan', 'Plan Scenario', nil)
+      @defaultScenario = Scenario.new(self, 'plan', 'Plan Scenario', nil)
 
       # A list of files that contained the project data.
       @inputFiles = FileList.new
@@ -837,6 +837,8 @@ class TaskJuggler
     # the TaskJuggler library. There is no guarantee that these
     # functions will be usable or present in future releases.
     ####################################################################
+
+    attr_reader :defaultScenario # :nodoc:
 
     def addScenario(scenario) # :nodoc:
       @scenarios.addProperty(scenario)
