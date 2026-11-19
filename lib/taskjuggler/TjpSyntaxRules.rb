@@ -1273,8 +1273,10 @@ EOT
                    'in report columns and the like.')
 
     pattern(%w( _number !extendId  $STRING !extendOptionsBody ), lambda {
-      # Extend the propertySet definition and parser rules
-      if extendPropertySetDefinition(FloatAttribute, nil)
+      # Extend the propertySet definition and parser rules. Unset numbers
+      # default to 0.0 so they sort and compare like set zeros instead of
+      # crashing on nil (issue #125).
+      if extendPropertySetDefinition(FloatAttribute, 0.0)
         @ruleToExtendWithScenario.addPattern(TextParser::Pattern.new(
           [ '_' + @val[1], '!number' ], lambda {
             @property[@val[0], @scenarioIdx] = @val[1]

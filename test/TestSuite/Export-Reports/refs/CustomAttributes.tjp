@@ -44,6 +44,7 @@ supplement task _Task_1 {
   Claim "A '''big''' statement."
   two:ClaimS "A '''big''' statement."
   Count 42
+  CountS 0.0
   two:CountS 42
   DueDate 2013-05-01-00:00-+0000
   two:DueDateS 2013-05-01-00:00-+0000
@@ -60,6 +61,7 @@ supplement resource _Resource_1 {
   Claim "A '''big''' statement."
   two:ClaimS "A '''big''' statement."
   Count 42
+  CountS 0.0
   two:CountS 42
   Intro "Let's think about this..."
   two:IntroS "Let's think about this..."
