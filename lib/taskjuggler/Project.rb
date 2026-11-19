@@ -762,10 +762,10 @@ class TaskJuggler
           Log.startProgressMeter("Report #{report.tag.name}")
           $stdout.print(report.stdout)
           $stderr.print(report.stderr)
-          if report.retVal.signaled?
+          # retVal is the exit status; nil means the job died from a signal.
+          if report.retVal.nil?
             error('rg_signal', "Signal raised")
-          end
-          unless report.retVal.success?
+          elsif report.retVal != 0
             error('rg_abort', "Process aborted")
           end
           Log.stopProgressMeter

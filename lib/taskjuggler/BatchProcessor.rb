@@ -206,12 +206,17 @@ class TaskJuggler
               $stderr.reopen(job.stderrC)
               job.stderrC.close
               # Call the Ruby code block
-              retVal = job.block.call
-              # Send EOT character to mark the end of the text.
-              $stdout.putc 4
-              $stdout.close
-              $stderr.putc 4
-              $stderr.close
+              retVal = nil
+              begin
+                retVal = job.block.call
+              ensure
+                # Send EOT even if the block exits or raises, otherwise the
+                # parent waits forever for the end of the text.
+                $stdout.putc 4
+                $stdout.close
+                $stderr.putc 4
+                $stderr.close
+              end
               # Now exit the child process and return the return value of the
               # block as process return value.
               exit retVal
