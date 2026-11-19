@@ -89,6 +89,8 @@ EOT
 
       # In daemon mode, we fork twice and only the 2nd child continues here.
       super()
+      # A closing terminal sends SIGHUP; it must not kill the daemon (#255).
+      Kernel.trap('HUP', 'IGNORE')
       debug('', "Starting project broker")
 
       # Setup a DRb server to handle the incomming requests from the clients.

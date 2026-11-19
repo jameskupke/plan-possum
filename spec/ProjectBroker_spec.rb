@@ -12,6 +12,7 @@
 # published by the Free Software Foundation.
 #
 
+require 'tmpdir'
 require 'taskjuggler/daemon/ProjectBroker'
 
 require 'support/spec_helper'
@@ -44,6 +45,62 @@ class TaskJuggler
       @authKey = 'secret'
       TaskJuggler::runBroker(@pb, @authKey) do
         true
+      end
+    end
+
+  end
+
+  # Regression test for issue #255: SIGHUP must not kill the broker. The
+  # broker runs in a forked child so the signal cannot hit the test suite.
+  # Untagged so it runs on all supported Ruby versions.
+  describe ProjectBroker do
+
+    it 'should keep serving after SIGHUP' do
+      Dir.mktmpdir('tj3d-sighup') do |dir|
+        uriFile = File.join(dir, 'broker.uri')
+        pid = fork do
+          pb = ProjectBroker.new
+          pb.authKey = 'secret'
+          pb.daemonize = false
+          pb.logStdIO = false
+          pb.port = 0
+          pb.uriFile = uriFile
+          mh = MessageHandlerInstance.instance
+          mh.outputLevel = 1
+          mh.logLevel = 1
+          pb.start
+          exit! 0
+        end
+        begin
+          i = 0
+          until File.exist?(uriFile)
+            raise 'Broker did not start' if (i += 1) > 100
+            sleep 0.1
+          end
+          DRb.start_service('druby://127.0.0.1:0')
+          pbi = DRbObject.new_with_uri(File.read(uriFile).chomp)
+          pbi.command('secret', :status, []).should match(/No projects registered/)
+
+          Process.kill('HUP', pid)
+          # Without a HUP handler the broker dies here within milliseconds.
+          sleep 1
+          Process.waitpid(pid, Process::WNOHANG).should be_nil
+          pbi.command('secret', :status, []).should match(/No projects registered/)
+
+          pbi.command('secret', :stop, [])
+          deadline = Time.now + 10
+          until Process.waitpid(pid, Process::WNOHANG)
+            raise 'Broker did not terminate' if Time.now > deadline
+            sleep 0.1
+          end
+        ensure
+          DRb.stop_service
+          begin
+            Process.kill('KILL', pid)
+            Process.waitpid(pid)
+          rescue Errno::ESRCH, Errno::ECHILD
+          end
+        end
       end
     end
 
