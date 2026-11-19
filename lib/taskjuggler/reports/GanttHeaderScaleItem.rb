@@ -20,19 +20,21 @@ class TaskJuggler
 
     attr_reader :label, :pos, :width
 
-    def initialize(label, x, y, width, height)
+    def initialize(label, x, y, width, height, labelStyle = nil)
       @label = label
       @x = x
       @y = y
       @width = width
       @height = height
+      @labelStyle = labelStyle
     end
 
     def to_html
       div = XMLElement.new('div', 'class' => 'tabhead',
         'style' => "font-weight:bold; position:absolute; " +
         "left:#{@x}px; top:#{@y}px; width:#{@width}px; height:#{@height}px; ")
-      div << (div1 = XMLElement.new('div', 'style' => 'padding:3px; '))
+      div << (div1 = XMLElement.new('div',
+        'style' => "padding:3px; #{@labelStyle}"))
       div1 << XMLText.new("#{label}")
 
       div
