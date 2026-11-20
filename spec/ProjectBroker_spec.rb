@@ -337,4 +337,49 @@ class TaskJuggler
 
   end
 
+  # Regression test for issue #161: removing a project by its status-table
+  # index crashed the broker with "undefined method 'state' for nil" because
+  # the index branch read an unassigned variable. Unit-level: records are
+  # injected directly, so no ProjectServer or live daemon is needed.
+  describe ProjectBroker, 'removeProject by index (#161)' do
+
+    before do
+      @pb = ProjectBroker.new
+      @record = ProjectRecord.new(42)
+      @record.id = 'foo'
+      @record.state = :ready
+      @pb.instance_variable_get(:@projects) << @record
+    end
+
+    it 'should remove a ready project by index' do
+      @pb.removeProject('1').should be true
+      @record.state.should == :obsolete
+    end
+
+    it 'should remove a loading project by index' do
+      @record.state = :loading
+      @pb.removeProject('1').should be true
+      @record.state.should == :obsolete
+    end
+
+    it 'should return false on a double remove by index' do
+      @pb.removeProject('1').should be true
+      @pb.removeProject('1').should be false
+    end
+
+    it 'should return false for out-of-range indices and empty lists' do
+      @pb.removeProject('0').should be false
+      @pb.removeProject('5').should be false
+      @pb.instance_variable_get(:@projects).clear
+      @pb.removeProject('1').should be false
+    end
+
+    it 'should still remove by project ID' do
+      @pb.removeProject('foo').should be true
+      @record.state.should == :obsolete
+      @pb.removeProject('foo').should be false
+    end
+
+  end
+
 end

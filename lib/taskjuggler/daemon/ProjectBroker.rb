@@ -273,7 +273,7 @@ EOT
           if index >= 0 && index < @projects.length
             # If we have marked the project as obsolete, we return false to
             # indicate the double remove.
-            return false if p.state == :obsolete
+            return false if @projects[index].state == :obsolete
             @projects[index].state = :obsolete
             return true
           end
