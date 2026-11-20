@@ -74,6 +74,11 @@ class TaskJuggler
       # The 2 header lines are separated by a 1 pixel boundary.
       h = ((@height - 1) / 2).to_i
       case @chart.scale['name']
+      when 'minute'
+        genHeaderScale(@largeScale, 0, h, :beginOfHour, :sameTimeNextHour,
+                       @columnDef.timeformat1 || '%H')
+        genHeaderScale(@smallScale, h + 1, h, :beginOfMinute, :sameTimeNextMinute,
+                       @columnDef.timeformat2 || '%M')
       when 'hour'
         genHeaderScale(@largeScale, 0, h, :midnight, :sameTimeNextDay,
                        @columnDef.timeformat1 || '%A %Y-%m-%d')

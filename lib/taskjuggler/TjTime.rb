@@ -191,6 +191,13 @@ class TaskJuggler
       end
     end
 
+    # Normalize time to the beginning of the current minute.
+    def beginOfMinute
+      sec, min, hour, day, month, year = localtime.to_a
+      sec = 0
+      TjTime.new([ year, month, day, hour, min, sec, 0 ])
+    end
+
     # Normalize time to the beginning of the current hour.
     def beginOfHour
       sec, min, hour, day, month, year = localtime.to_a
@@ -248,6 +255,11 @@ class TaskJuggler
     # Return a new time that is _hours_ later than time.
     def hoursLater(hours)
       TjTime.new(@time + hours * 3600)
+    end
+
+    # Return a new time that is 1 minute later than time.
+    def sameTimeNextMinute
+      TjTime.new(@time + 60)
     end
 
     # Return a new time that is 1 hour later than time.
@@ -326,6 +338,13 @@ class TaskJuggler
       currentDoW = d.strftime('%w').to_i
       1.upto((dow + 7 - currentDoW) % 7) { |i| d = d.sameTimeNextDay }
       d
+    end
+
+    # Return the number of minutes between this time and _date_. The result is
+    # always rounded up.
+    def minutesTo(date)
+      t1, t2 = order(date)
+      ((t2 - t1) / 60).ceil
     end
 
     # Return the number of hours between this time and _date_. The result is

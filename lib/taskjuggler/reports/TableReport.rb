@@ -272,6 +272,7 @@ class TaskJuggler
         # and 'margin units'. The minimum with does not include the margins
         # since they are always added.
         mwMap = {
+          'minute' =>  [ 60,                120, 5 ],
           'hour' =>    [ 60 * 60,            18, 2 ],
           'day' =>     [ 60 * 60 * 24,       18, 2 ],
           'week' =>    [ 60 * 60 * 24 * 7,    6, 1 ],

@@ -652,6 +652,9 @@ EOT
   end
 
   def rule_chartScale
+    singlePattern('_minute')
+    descr('Set chart resolution to 1 minute.')
+
     singlePattern('_hour')
     descr('Set chart resolution to 1 hour.')
 
