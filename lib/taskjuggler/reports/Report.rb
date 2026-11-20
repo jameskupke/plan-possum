@@ -70,6 +70,10 @@ class TaskJuggler
     # g. :html, :csv, etc.).
     def generate(requestedFormats = nil)
       oldTimeZone = TjTime.setTimeZone(get('timezone'))
+      # [[...]] references in RichText have no project reference, so the
+      # suffix is passed via a class variable, like the time zone above.
+      oldHtmlSuffix = RichTextElement.htmlSuffix
+      RichTextElement.htmlSuffix = @project['htmlSuffix']
 
       generateIntermediateFormat
 
@@ -104,6 +108,7 @@ class TaskJuggler
       end
 
       TjTime.setTimeZone(oldTimeZone)
+      RichTextElement.htmlSuffix = oldHtmlSuffix
       0
     end
 
@@ -249,7 +254,7 @@ EOT
         else
           # Prepend the specified output directory unless the provided file
           # name is an absolute file name.
-          absoluteFileName(@name) + '.html'
+          absoluteFileName(@name) + @project['htmlSuffix']
         end
       begin
         createOutputDir(fileName)

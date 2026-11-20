@@ -43,6 +43,19 @@ class TaskJuggler
     attr_writer :data
     attr_accessor :appendSpace
 
+    # The file suffix for internal [[...]] references in HTML output. Report
+    # generation sets this from the project's htmlSuffix attribute; the
+    # default keeps all other RichText users (e.g. the manual) at '.html'.
+    @@htmlSuffix = '.html'
+
+    def self.htmlSuffix
+      @@htmlSuffix
+    end
+
+    def self.htmlSuffix=(suffix)
+      @@htmlSuffix = suffix
+    end
+
     # Create a new RichTextElement node. _rt_ is the RichText object this
     # element belongs to. _category_ is the type of the node. It can be :title,
     # :bold, etc. _arg_ is an overloaded argument. It can either be another node
@@ -439,11 +452,11 @@ class TaskJuggler
       when :ref
         href = if @data.include?('#')
                  # If the @data includes a reference to an anchor, we put the
-                 # anchor part after the .html extension.
+                 # anchor part after the file name suffix.
                  pre, post = @data.split('#')
-                 pre + '.html#' + post
+                 pre + @@htmlSuffix + '#' + post
                else
-                 @data + '.html'
+                 @data + @@htmlSuffix
                end
         XMLElement.new('a', 'href' => href)
       when :href

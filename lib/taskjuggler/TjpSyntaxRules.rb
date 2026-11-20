@@ -3077,6 +3077,19 @@ EOT
     descr('The \'not-equal\' operator')
   end
 
+  def rule_optionalHtmlSuffix
+    optional
+    pattern(%w( $STRING ), lambda {
+      @val[0]
+    })
+    arg(0, 'suffix', <<'EOT'
+The file name suffix for HTML reports, e.g. ".aspx". If the leading dot is
+missing, it will be added. The suffix must not be empty and may not contain
+path separators or "..". It does not affect non-HTML output formats.
+EOT
+       )
+  end
+
   def rule_optionalID
     optional
     pattern(%w( $ID ), lambda {
@@ -3306,7 +3319,7 @@ EOT
       @project['numberFormat'] = @val[0]
     })
 
-    pattern(%w( _outputdir $STRING ), lambda {
+    pattern(%w( _outputdir $STRING !optionalHtmlSuffix ), lambda {
       # Directory name must be terminated by a slash.
       if @val[1].empty?
         error('outdir_empty', 'Output directory may not be empty.')
@@ -3317,11 +3330,31 @@ EOT
               "a directory!")
       end
       @project.outputDir = @val[1] + (@val[1][-1] == ?/ ? '' : '/')
+      if (suffix = @val[2])
+        # Reject anything that could move a report file out of the output
+        # directory before any file is written.
+        if suffix.empty? || suffix =~ /[\/\\]|\.\./
+          error('invalid_html_suffix',
+                "The HTML file suffix '#{suffix}' is invalid. It must not " +
+                'be empty and may not contain "/" or "\\" or "..".',
+                @sourceFileInfo[2])
+        end
+        suffix = '.' + suffix unless suffix[0] == '.'
+        @project['htmlSuffix'] = suffix
+      end
     })
     doc('outputdir',
         'Specifies the directory into which the reports should be generated. ' +
         'This will not affect reports whose name start with a slash. This ' +
-        'setting can be overwritten by the command line option -o or --output-dir.')
+        'setting can be overwritten by the command line option -o or --output-dir. ' +
+        'The optional second argument sets the file name suffix of the ' +
+        'generated HTML reports (default: ".html"). All internal links to ' +
+        'these reports will use the specified suffix as well, so the output ' +
+        'directory can be hosted as-is on servers that require a particular ' +
+        'extension, e.g. ".aspx". A missing leading dot is added. The suffix ' +
+        'must not be empty and may not contain path separators or "..". It ' +
+        'does not affect non-HTML output formats and is not overwritten by ' +
+        '-o or --output-dir.')
     arg(1, 'directory', 'Path to an existing directory')
 
     pattern(%w( !scenario ))
