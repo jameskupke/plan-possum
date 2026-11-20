@@ -91,6 +91,9 @@ EOT
       super()
       # A closing terminal sends SIGHUP; it must not kill the daemon (#255).
       Kernel.trap('HUP', 'IGNORE')
+      # SIGTERM is a graceful shutdown request, not a crash (#284). stop must
+      # run outside trap context (it locks mutexes), so defer it to a thread.
+      Kernel.trap('TERM') { Thread.new { stop } }
       debug('', "Starting project broker")
 
       # Setup a DRb server to handle the incomming requests from the clients.
@@ -631,8 +634,10 @@ EOT
         @projectServer = DRbObject.new(nil, @uri) unless @projectServer
         @projectServer.terminate(@authKey)
       rescue
-        error('proj_serv_term_failed',
-              "Termination of ProjectServer failed: #{$!}")
+        # An already-dead ProjectServer is a successful termination, not a
+        # fatal error; aborting here would break graceful shutdown (#284).
+        warning('proj_serv_term_failed',
+                "Termination of ProjectServer failed: #{$!}")
       end
       @uri = nil
     end
