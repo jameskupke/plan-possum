@@ -82,6 +82,8 @@ class TaskJuggler
         fatal('ps_fork_failed', 'ProjectServer fork failed')
       elsif @pid.nil?
         # This is the child
+        # Graceful shutdown on SIGTERM (#284); overrides the inherited broker trap.
+        Kernel.trap('TERM') { terminate }
         if @logConsole
           # If the Broker wasn't daemonized, log stdout and stderr to PID
           # specific files.
