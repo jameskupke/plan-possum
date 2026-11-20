@@ -457,11 +457,12 @@ class TaskJuggler
     # function creates or resets the stack.
     def initFileStack
       @fileStackVariables = %w( taskprefix reportprefix
-                                resourceprefix accountprefix )
+                                resourceprefix accountprefix property )
       stackEntry = {}
       @fileStackVariables.each do |var|
-        stackEntry[var] = +''
-        instance_variable_set('@' + var, '')
+        # The prefixes are strings; @property is nil outside a property body.
+        stackEntry[var] = var == 'property' ? nil : +''
+        instance_variable_set('@' + var, stackEntry[var])
       end
       @fileStack = [ stackEntry ]
     end
@@ -482,10 +483,6 @@ class TaskJuggler
       @fileStackVariables.each do |var|
         instance_variable_set('@' + var, stackEntry[var])
       end
-      # Include files can only occur at global level or in the project header.
-      # In both cases, the @property was nil on including and must be reset to
-      # nil again after the include file.
-      @property = nil
     end
 
     # This method most be used instead of the += operator for all list

@@ -1,0 +1,16 @@
+project "Include Inside Task Test" 2010-02-26 +2w {
+  timezone "America/Denver"
+}
+resource dev "Dev"
+task epic "Epic" {
+  include "include/issue309-stories.tji"
+  task story3 "Story Three" {
+    effort 1d
+    allocate dev
+  }
+}
+task nested "Nested" {
+  task story1 "Story One" {
+    include "include/issue309-sub.tji"
+  }
+}
