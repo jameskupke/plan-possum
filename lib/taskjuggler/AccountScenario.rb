@@ -21,7 +21,7 @@ class TaskJuggler
 
     def initialize(account, scenarioIdx, attributes)
       super
-      %w( credits ).each do |attr|
+      %w( credits interest interestperiod ).each do |attr|
         @property[attr, @scenarioIdx]
       end
     end
@@ -45,11 +45,57 @@ class TaskJuggler
       query.string = query.currencyFormat.format(amount)
     end
 
+    def turnover(startIdx, endIdx)
+      return rawTurnover(startIdx, endIdx) if @interest == 0.0
+
+      # Interest credits are turnover too, so the turnover of an interval
+      # is the difference of the compound balances at its endpoints.
+      interestBalance(endIdx) - interestBalance(startIdx)
+    end
+
     private
+
+    # Balance at scoreboard index _idx_ including compound interest. The
+    # rate is applied to the balance accumulated so far at the start of
+    # each calendar month/year, so interest earns interest in later
+    # periods. The per-boundary balances are computed once and cached.
+    def interestBalance(idx)
+      unless @interestIdxs
+        nextPeriod = @interestperiod == :permonth ? :sameTimeNextMonth :
+                                                  :sameTimeNextYear
+        b = @interestperiod == :permonth ? @project['start'].beginOfMonth :
+                                           @project['start'].beginOfYear
+        b = b.send(nextPeriod) while b <= @project['start']
+        idxs = []
+        balances = []
+        prevIdx = 0
+        balance = 0.0
+        # shortcut: partial first/last periods get the full rate, upgrade
+        # to day-count proration if bank-exact interest is ever needed.
+        while b <= @project['end']
+          bIdx = @project.dateToIdx(b)
+          balance = (balance + rawTurnover(prevIdx, bIdx)) * (1.0 + @interest)
+          idxs << bIdx
+          balances << balance
+          prevIdx = bIdx
+          b = b.send(nextPeriod)
+        end
+        # Publish the guard variable last so concurrent readers never see
+        # a partially filled cache.
+        @interestBalances = balances
+        @interestIdxs = idxs
+      end
+      i = @interestIdxs.rindex { |bIdx| bIdx <= idx }
+      if i
+        @interestBalances[i] + rawTurnover(@interestIdxs[i], idx)
+      else
+        rawTurnover(0, idx)
+      end
+    end
 
     # Compute the turnover for the period between _startIdx_ end _endIdx_.
     # TODO: This method is horribly inefficient!
-    def turnover(startIdx, endIdx)
+    def rawTurnover(startIdx, endIdx)
       amount = 0.0
 
       # Accumulate the amounts that were directly credited to the account

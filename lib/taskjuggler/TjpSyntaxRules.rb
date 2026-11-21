@@ -174,6 +174,26 @@ EOT
        )
     example('Account', '1')
 
+    pattern(%w( _interest !number _% !interestPeriod ), lambda {
+      @property['interest', @scenarioIdx] = @val[1] / 100.0
+      @property['interestperiod', @scenarioIdx] = @val[3]
+    })
+    doc('interest', <<'EOT'
+Grow the account balance by compound interest. The rate is specified in
+percent per compounding period and is applied to the accumulated balance at
+the start of every calendar month (permonth) or year (peryear). Interest
+earned in one period earns interest itself in later periods. So
+''''interest 12% peryear'''' corresponds to 12% APY with annual compounding,
+while a nominal annual rate of 12% compounded monthly is
+''''interest 1% permonth''''. Transactions booked exactly at a period
+boundary earn interest only from the next period on. Partial first and last
+periods get the full rate.
+EOT
+       )
+    arg(1, 'rate', 'The interest rate in percent per compounding period')
+    arg(3, 'period', 'The compounding period: permonth or peryear')
+    example('AccountInterest')
+
     pattern(%w( !flags ))
     doc('flags.account', <<'EOT'
 Attach a set of flags. The flags can be used in logical expressions to filter
@@ -1978,6 +1998,14 @@ EOT
         popFileStack
       end
     })
+  end
+
+  def rule_interestPeriod
+    pattern(%w( _permonth ), lambda { :permonth })
+    descr('Apply the rate at the start of every calendar month.')
+
+    pattern(%w( _peryear ), lambda { :peryear })
+    descr('Apply the rate at the start of every calendar year.')
   end
 
   def rule_intervalOrDate
