@@ -180,6 +180,29 @@ EOT
     end
   end
 
+  # Control: the recursive inclusion guard must stay intact.
+  def test_control_recursive_include_rejected
+    messages = failure_messages(%(include "recursive.tji"\n),
+                                'recursive.tji' => %(include "recursive.tji"\n))
+    assert(messages.any? { |m| m.id == 'include_recursion' },
+           'Recursive inclusion must still be detected')
+  end
+
+  # The in-task form takes no include attributes: the enclosing task already
+  # defines the scope. The include itself is accepted; the block is rejected.
+  def test_include_attributes_not_allowed_in_task_body
+    body = <<'EOT'
+task epic "Epic" {
+  include "stories.tji" { taskprefix epic }
+}
+EOT
+    messages = failure_messages(body, 'stories.tji' => STORIES_TJI)
+    assert(messages.any? { |m|
+             m.id == 'no_reduce' && m.to_s.include?("Unexpected token '{'")
+           },
+           'Include attributes must be rejected inside task bodies')
+  end
+
   private
 
   # Parse, schedule and generate the CSV report for a project with the given
@@ -198,6 +221,30 @@ EOT
       assert(tj.schedule, 'Scheduler failed')
       assert(tj.generateReports(tmpDir), 'Report generation failed')
       return File.read(File.join(tmpDir, 'out.csv'))
+    end
+  end
+
+  # Parse (and optionally schedule) a project that is expected to fail;
+  # return the collected messages instead of letting the handler exit.
+  def failure_messages(body, includes = {}, schedule = false)
+    Dir.mktmpdir('issue309') do |tmpDir|
+      includes.each do |name, content|
+        File.write(File.join(tmpDir, name), content)
+      end
+      tjp = File.join(tmpDir, 'main.tjp')
+      File.write(tjp, HEADER + body + REPORT)
+      ENV['TZ'] = 'America/Chicago'
+      AppConfig.appName = 'taskjuggler3'
+      (mh = TaskJuggler::MessageHandlerInstance.instance).reset
+      mh.outputLevel = :none
+      mh.trapSetup = true
+      tj = TaskJuggler.new
+      begin
+        return mh.messages if tj.parse([ tjp ]) && (!schedule || tj.schedule)
+      rescue TaskJuggler::TjRuntimeError
+        # Expected: the error is recorded in the message handler.
+      end
+      mh.messages
     end
   end
 end
