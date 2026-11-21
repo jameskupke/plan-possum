@@ -1,0 +1,29 @@
+project accountinterest "Account Interest" "1.0" 2024-01-01 +13m {
+  timezone "UTC"
+  currency "USD"
+  currencyformat "(" ")" "," "." 2
+}
+
+# 1% per month is a 12% nominal annual rate compounded monthly:
+# 1000 grows to 1000 * 1.01^12 = 1126.83 by 2025-01-01.
+account savings "Savings" {
+  credits 2024-01-01 "deposit" 1000.0
+  interest 1% permonth
+}
+
+# 12% per year is 12% APY with annual compounding:
+# 1000 grows to 1120.00 by 2025-01-01.
+account termDeposit "Term Deposit" {
+  credits 2024-01-01 "deposit" 1000.0
+  interest 12% peryear
+}
+
+task dummy "Dummy" {
+  start 2024-01-01
+  duration 1d
+}
+
+accountreport "Balances" {
+  formats csv
+  columns name, monthly
+}
