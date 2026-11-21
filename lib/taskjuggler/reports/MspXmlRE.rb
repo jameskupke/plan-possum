@@ -89,6 +89,10 @@ EOT
     private
 
     def generateProjectAttributes(p)
+      # Generate the Standard calendar first so CalendarUID can reference it.
+      calendars = XMLElement.new('Calendars')
+      generateCalendar(calendars, @project['workinghours'], 'Standard')
+
       p << XMLNamedText.new('14', 'SaveVersion')
       p << XMLNamedText.new(@report.name + '.xml', 'Name')
       p << XMLNamedText.new(TjTime.new.to_s(@timeformat), 'CreationDate')
@@ -99,7 +103,7 @@ EOT
                             'FinishDate')
       p << XMLNamedText.new('09:00:00', 'DefaultStartTime')
       p << XMLNamedText.new('17:00:00', 'DefaultFinishTime')
-      p << XMLNamedText.new('1', 'CalendarUID')
+      p << XMLNamedText.new(@calendarUIDs['Standard'], 'CalendarUID')
       p << XMLNamedText.new((@project.dailyWorkingHours * 60).to_i.to_s,
                             'MinutesPerDay')
       p << XMLNamedText.new((@project.weeklyWorkingDays *
@@ -130,8 +134,7 @@ EOT
       p << XMLNamedText.new(@project['currency'], 'CurrencyCode')
       #p << XMLNamedText.new('0', 'MicrosoftProjectServerURL')
 
-      p << (calendars = XMLElement.new('Calendars'))
-      generateCalendar(calendars, @project['workinghours'], 'Standard')
+      p << calendars
 
       calendars
     end
@@ -254,9 +257,20 @@ EOT
         if task['milestone', @scenarioIdx]
           t << XMLNamedText.new('1', 'Milestone')
         else
-          duration = task['end', @scenarioIdx] - task['start', @scenarioIdx]
+          # Duration and Work are the scheduler's working-time values (as
+          # the CSV duration/effort columns), not the calendar span.
+          @query.scopeProperty = nil
+          @query.scenarioIdx = @scenarioIdx
+          @query.start = task['start', @scenarioIdx]
+          @query.end = task['end', @scenarioIdx]
+          @query.attributeId = 'duration'
+          @query.process
+          duration = @query.to_num * @project.dailyWorkingHours * 3600
+          @query.attributeId = 'effort'
+          @query.process
+          work = @query.to_num * @project.dailyWorkingHours * 3600
           t << XMLNamedText.new(durationToMsp(duration), 'Duration')
-          t << XMLNamedText.new(durationToMsp(duration), 'Work')
+          t << XMLNamedText.new(durationToMsp(work), 'Work')
           t << XMLNamedText.new('0', 'Milestone')
           t << XMLNamedText.new('1', 'EffortDriven')
           t << XMLNamedText.new(percentComplete.to_i.to_s,
@@ -321,6 +335,16 @@ EOT
     end
 
     def generateAssignment(assignments, task, resource, uid)
+      # Setup the query for this task and resource.
+      @query.property = resource
+      @query.scopeProperty = task
+      @query.attributeId = 'effort'
+      @query.scenarioIdx = @scenarioIdx
+      @query.start = task['start', @scenarioIdx]
+      @query.end = task['end', @scenarioIdx]
+      @query.process
+      workSeconds = @query.to_num * @project.dailyWorkingHours * 3600
+
       assignments << (a = XMLElement.new('Assignment'))
       a << XMLNamedText.new(uid.to_s, 'UID')
       a << XMLNamedText.new(@taskList[task].get('index').to_s,
@@ -330,9 +354,10 @@ EOT
       a << XMLNamedText.new(resource['efficiency', @scenarioIdx].to_s,
                             'Units')
       a << XMLNamedText.new(task['start', @scenarioIdx].to_s(@timeformat),
-                            'start')
+                            'Start')
       a << XMLNamedText.new(task['end', @scenarioIdx].to_s(@timeformat),
-                            'finish')
+                            'Finish')
+      a << XMLNamedText.new(durationToMsp(workSeconds), 'Work')
       a << XMLNamedText.new('100.0', 'Cost')
       a << XMLNamedText.new('8', 'WorkContour')
       # The PercentWorkComplete value must be 0. Otherwise the completed
@@ -341,15 +366,6 @@ EOT
       responsible = task['responsible', @scenarioIdx].
         map { |r| r.name }.join(', ')
       a << XMLNamedText.new(responsible, 'AssnOwner') unless responsible.empty?
-
-      # Setup the query for this task and resource.
-      @query.property = resource
-      @query.scopeProperty = task
-      @query.attributeId = 'effort'
-      @query.scenarioIdx = @scenarioIdx
-      @query.start = task['start', @scenarioIdx]
-      @query.end = task['end', @scenarioIdx]
-      @query.process
 
       tStart = task['start', @scenarioIdx]
       # We provide assignement data on a day-by-day basis. We report the work
