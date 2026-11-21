@@ -74,6 +74,10 @@ taskreport "MinuteGantt" {
   formats html
   columns name, chart { scale minute }
 }
+taskreport "HourGantt" {
+  formats html
+  columns name, chart { scale hour }
+}
 EOT
 
   # Canonical schedule of REPRO_TJP in report row order (sorted by start, as
@@ -145,6 +149,11 @@ EOT
       end
     end
     [ w, cells.call(20), cells.call(0) ]
+  end
+
+  # Width of the inner (full resolution) chart div.
+  def inner_width(html)
+    html[/position:absolute; overflow:hidden; top:0px; left:0px; width:(\d+)px/, 1].to_i
   end
 
   # Pixels per minute derived from the lower header cell positions.
@@ -257,6 +266,16 @@ EOT
                       'hour-scale chart')
       assert(html.include?('overflow:auto; width:450px;'),
              'A chart wider than the view must use the scrollbar mechanism')
+    end
+  end
+
+  # Control: the existing hour scale must keep its BASE chart width (360px
+  # for the reporter's project) — the minute-scale addition must not
+  # disturb it.
+  def test_hour_scale_control_width_unchanged
+    generate_report(REPRO_TJP, 'HourGantt.html') do |hourHtml|
+      assert_equal(360, inner_width(hourHtml),
+                   'hour-scale control width changed')
     end
   end
 
