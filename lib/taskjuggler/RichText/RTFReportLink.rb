@@ -53,8 +53,8 @@ class TaskJuggler
           url += ";attributes=" + URLParameter.encode(qEx.expand)
         end
       else
-        # The report name just gets a '.html' extension.
-        url = report.name + ".html"
+        # The report name just gets the project's HTML file suffix.
+        url = report.name + @project['htmlSuffix']
       end
       a = XMLElement.new('a', 'href'=> url)
       a << XMLText.new(report.name)

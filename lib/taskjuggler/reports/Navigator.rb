@@ -216,7 +216,7 @@ class TaskJuggler
           url = "/taskjuggler?project=#{report.project['projectid']};" +
                 "report=#{report.fullId}"
         else
-          url = report.name + '.html'
+          url = report.name + @project['htmlSuffix']
           url = normalizeURL(url, reportDef.name)
         end
         return url

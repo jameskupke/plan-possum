@@ -81,6 +81,7 @@ class TaskJuggler
         'end' => nil,
         'markdate' => nil,
         'flags' => [],
+        'htmlSuffix' => '.html',
         'journal' => Journal.new,
         'limits' => nil,
         'leaves' => LeaveList.new,
