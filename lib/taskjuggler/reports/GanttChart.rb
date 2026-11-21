@@ -62,6 +62,8 @@ class TaskJuggler
       # defines the minimum required length of an time-off interval that is
       # displayed in this scale.
       @@scales = [
+        { 'name' => 'minute', 'stepSize' => 20, 'stepsToFunc' => :minutesTo,
+          'minTimeOff' => 60 },
         { 'name' => 'hour', 'stepSize' => 20, 'stepsToFunc' => :hoursTo,
           'minTimeOff' => 5 * 60 },
         { 'name' => 'day', 'stepSize' => 20, 'stepsToFunc' => :daysTo,
