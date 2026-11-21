@@ -1,0 +1,9 @@
+task story1 "Story One" {
+  effort 2d
+  allocate dev
+}
+task story2 "Story Two" {
+  effort 3d
+  allocate dev
+  depends !story1
+}

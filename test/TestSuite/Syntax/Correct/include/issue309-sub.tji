@@ -1,0 +1,4 @@
+task sub1 "Sub One" {
+  effort 1d
+  allocate dev
+}

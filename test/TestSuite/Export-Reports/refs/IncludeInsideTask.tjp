@@ -1,0 +1,86 @@
+project prj "Include Inside Task Test" "1.0" 2010-02-26-00:00-+0000 - 2010-03-12-00:00-+0000 {
+  timezone "America/Denver"
+  scenario plan "Plan Scenario" {
+    active yes
+  }
+}
+
+projectids prj
+
+resource dev "Dev"
+
+task epic "Epic" {
+  task story1 "Story One" {
+    start 2010-02-26-16:00-+0000
+    end 2010-03-02-00:00-+0000
+    scheduling asap
+    scheduled
+  }
+  task story2 "Story Two" {
+    depends epic.story1
+    start 2010-03-02-16:00-+0000
+    end 2010-03-05-00:00-+0000
+    scheduling asap
+    scheduled
+  }
+  task story3 "Story Three" {
+    start 2010-03-05-16:00-+0000
+    end 2010-03-06-00:00-+0000
+    scheduling asap
+    scheduled
+  }
+}
+task nested "Nested" {
+  task story1 "Story One" {
+    task sub1 "Sub One" {
+      start 2010-03-08-16:00-+0000
+      end 2010-03-09-00:00-+0000
+      scheduling asap
+      scheduled
+    }
+  }
+}
+supplement task epic {
+  priority 500
+  projectid prj
+}
+supplement task epic.story1 {
+  booking dev 2010-02-26-16:00-+0000 + 8.0h,
+          2010-03-01-16:00-+0000 + 8.0h { overtime 2 }
+  priority 500
+  projectid prj
+}
+supplement task epic.story2 {
+  booking dev 2010-03-02-16:00-+0000 + 8.0h,
+          2010-03-03-16:00-+0000 + 8.0h,
+          2010-03-04-16:00-+0000 + 8.0h { overtime 2 }
+  priority 500
+  projectid prj
+}
+supplement task epic.story3 {
+  booking dev 2010-03-05-16:00-+0000 + 8.0h { overtime 2 }
+  priority 500
+  projectid prj
+}
+supplement task nested {
+  priority 500
+  projectid prj
+}
+supplement task nested.story1 {
+  priority 500
+  projectid prj
+}
+supplement task nested.story1.sub1 {
+  booking dev 2010-03-08-16:00-+0000 + 8.0h { overtime 2 }
+  priority 500
+  projectid prj
+}
+supplement resource dev {
+  workinghours sun off
+               workinghours mon 9:00 - 17:00
+               workinghours tue 9:00 - 17:00
+               workinghours wed 9:00 - 17:00
+               workinghours thu 9:00 - 17:00
+               workinghours fri 9:00 - 17:00
+               workinghours sat off
+}

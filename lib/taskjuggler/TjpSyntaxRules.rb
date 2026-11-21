@@ -3704,8 +3704,7 @@ instead of the include property. The only exception is the include
 statement itself. When the included files contains other include
 statements or report definitions, the filenames are relative to the file
 where they are defined in. include commands can be used in the project
-header, at global scope or between property declarations of tasks,
-resources, and accounts.
+header, at global scope or inside task bodies.
 
 For technical reasons you have to supply the optional pair of curly
 brackets if the include is followed immediately by a macro call that
@@ -5978,6 +5977,22 @@ A top-level task and all its sub-tasks must never contain the same task more
 than once. All reports must use appropriate filters by setting [[taskroot]],
 [[hidetask]] or [[rolluptask]] to ensure that no tasks are contained more than
 once in the report.
+EOT
+       )
+
+    pattern(%w( _include !includeFile !taskAttributes . ))
+    lastSyntaxToken(1)
+    doc('include.task', <<'EOT'
+Includes the specified file name as if its contents would be written
+instead of the include property. When the included files contains other
+include statements, the filenames are relative to the file where they are
+defined in.
+
+This version of the include directive may only be used inside a [[task]]
+body. The included files must only contain content that may be present in a
+task body. Tasks from the included file become sub-tasks of the enclosing
+task. Attributes without an enclosing task declaration apply to the
+enclosing task.
 EOT
        )
 
