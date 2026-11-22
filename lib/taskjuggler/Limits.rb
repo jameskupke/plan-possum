@@ -204,13 +204,18 @@ class TaskJuggler
       when 'weeklymax'
         iv.start = iv.startDate.beginOfWeek(
           @project['weekStartsMonday'])
-        iv.end = iv.endDate.beginOfWeek(@project['weekStartsMonday'])
+        # Include the week that contains the interval end. Truncating the
+        # end to its week start dropped the last partial week whenever the
+        # interval ends inside a week (audit-5).
+        weekStart = iv.endDate.beginOfWeek(@project['weekStartsMonday'])
+        iv.end = iv.endDate > weekStart ? weekStart.sameTimeNextWeek : weekStart
         period = 60 * 60 * 24 * 7
         upper = true
       when 'weeklymin'
         iv.start = iv.startDate.beginOfWeek(
           @project['weekStartsMonday'])
-        iv.end = iv.endDate.beginOfWeek(@project['weekStartsMonday'])
+        weekStart = iv.endDate.beginOfWeek(@project['weekStartsMonday'])
+        iv.end = iv.endDate > weekStart ? weekStart.sameTimeNextWeek : weekStart
         period = 60 * 60 * 24 * 7
         upper = false
       when 'monthlymax', 'monthlymin'
