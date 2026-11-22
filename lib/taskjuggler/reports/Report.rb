@@ -305,7 +305,7 @@ EOT
         if @name == '.'
           $stdout.write(@content.to_tjp)
         else
-          fileName = @name
+          fileName = absoluteFileName(@name)
           fileName += a('definitions').include?('project') ? '.tjp' : '.tji'
           createOutputDir(fileName)
           File.open(fileName, 'w') { |f| f.write(@content.to_tjp) }
