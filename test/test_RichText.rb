@@ -821,7 +821,7 @@ EOT
 <div>
  <blockfunc:dummy arg1="bar" id="foo"/>
  <h2 id="Header">0.1 Header</h2>
- <blockfunc:dummy arg1="A \"good\" day"/>
+ <blockfunc:dummy arg1="A &quot;good&quot; day"/>
  <p>some text</p>
  <blockfunc:dummy/>
 </div>

@@ -140,8 +140,12 @@ class TaskJuggler
         case c
         when '&'
           out << '&amp;'
+        when '<'
+          out << '&lt;'
+        when '>'
+          out << '&gt;'
         when '"'
-          out << '\"'
+          out << '&quot;'
         else
           out << c
         end
