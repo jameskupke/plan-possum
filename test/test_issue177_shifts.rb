@@ -25,6 +25,7 @@ project Projects2015 "Projects2015" 2015-01-01 +1y {
 }
 
 shift shift1 "Shift1" {vacation "Urlaub" 2015-08-24 - 2015-08-25}
+shift shift2 "Shift2" { }
 
 task First "Task 1" {
   shifts shift1
@@ -34,6 +35,13 @@ task First "Task 1" {
 }
 
 task Second "Task 2" {
+  start 2015-08-21
+  length 5d
+  complete 0
+}
+
+task Third "Task 3" {
+  shifts shift2
   start 2015-08-21
   length 5d
   complete 0
@@ -52,9 +60,12 @@ EOT
 
     first = tj.project.task('First')
     second = tj.project.task('Second')
+    third = tj.project.task('Third')
     assert_equal('2015-08-21', first['start', 0].strftime('%Y-%m-%d'))
     assert_equal('2015-08-29', first['end', 0].strftime('%Y-%m-%d'))
     assert_equal('2015-08-21', second['start', 0].strftime('%Y-%m-%d'))
     assert_equal('2015-08-28', second['end', 0].strftime('%Y-%m-%d'))
+    assert_equal('2015-08-21', third['start', 0].strftime('%Y-%m-%d'))
+    assert_equal('2015-08-28', third['end', 0].strftime('%Y-%m-%d'))
   end
 end
