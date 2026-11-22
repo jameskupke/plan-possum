@@ -1839,7 +1839,7 @@ class TaskJuggler
       # within a defined shift interval. If yes, we need to be on shift to
       # continue.
       if @shifts && @shifts.assigned?(@currentSlotIdx)
-         return if !@shifts.onShift?(@currentSlotIdx)
+         return if !@shifts.onShift?(@currentSlotIdx) || @shifts.onLeave?(@currentSlotIdx)
       end
 
       # We first have to make sure that if there are mandatory resources
@@ -1965,7 +1965,7 @@ class TaskJuggler
 
     def onShift?(sbIdx)
       if @shifts && @shifts.assigned?(sbIdx)
-        return @shifts.onShift?(sbIdx)
+        return @shifts.onShift?(sbIdx) && !@shifts.onLeave?(sbIdx)
       else
         return @project.isWorkingTime(sbIdx)
       end
