@@ -277,14 +277,14 @@ class TaskJuggler
             @query.property = a
             @query.process
             unless @query.ok
-              fatal "List sort failed: #{@query.errorMessage}"
+              fatal 'list_sort_failed', "List sort failed: #{@query.errorMessage}"
             end
             aVal = @query.to_sort
 
             @query.property = b
             @query.process
             unless @query.ok
-              fatal "List sort failed: #{@query.errorMessage}"
+              fatal 'list_sort_failed', "List sort failed: #{@query.errorMessage}"
             end
             bVal = @query.to_sort
           else

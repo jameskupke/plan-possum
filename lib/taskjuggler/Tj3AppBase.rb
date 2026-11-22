@@ -160,7 +160,7 @@ EOT
           MessageHandlerInstance.instance.trapSetup = true
           retVal = appMain(args)
           MessageHandlerInstance.instance.trapSetup = false
-        rescue TjRuntimeError
+        rescue TjRuntimeError, RuntimeError
           # We have hit a situation that we can't recover from. A message
           # was severed via the MessageHandler to inform the user and we now
           # abort the program.
