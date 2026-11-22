@@ -63,7 +63,7 @@ task interval "Interval Limit" {
   effort 20d
   allocate g
   limits { weeklymax 8h { period 2007-09-05 +8d }}
-  ${FixEnd "2007-10-01-18:00"}
+  ${FixEnd "2007-10-05-18:00"}
 }
 
 task resource "Resource Limit" {
