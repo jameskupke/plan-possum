@@ -45,6 +45,9 @@ class TaskJuggler
       # Directory where to put the generated HTML files. Must be relative to
       # lib directory.
       destDir = directory + (directory[-1] == '/' ? '' : '/')
+      # Create the output directory (and any missing parents) so that
+      # generating into a not-yet-existing directory works like tj3 reports.
+      FileUtils.mkdir_p(destDir)
       # A list of all source files. The order is important.
       %w(
         Intro
