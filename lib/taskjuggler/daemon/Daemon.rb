@@ -84,12 +84,14 @@ class TaskJuggler
     # This method may provide some cleanup functionality in the future. You
     # better call it before you exit.
     def stop
-      if @pidFile
+      # In foreground mode start() never writes the pid file, so only
+      # attempt deletion when we actually daemonized.
+      if @daemonize && @pidFile
         begin
           File.delete(@pidFile)
         rescue
           warning('cannot_delete_pidfile',
-                  "Cannote delete the PID file (#{@pidFile}): #{$!}")
+                  "Cannot delete the PID file (#{@pidFile}): #{$!}")
         end
         info('daemon_deleted_pidfile', "PID file #{@pidFile} deleted")
       end
