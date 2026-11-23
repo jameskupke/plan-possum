@@ -110,14 +110,15 @@ class TaskJuggler
     end
 
     # Call all methods that start with 'rule_' to initialize the rules.
+    # Sort the method names so rule registration order is deterministic
+    # regardless of the method-table iteration order of the host process
+    # (which can vary with the set of loaded gems/extensions).
     def initRules
-      methods.each do |m|
-        if m[0, 5] == 'rule_'
-          # Create a new rule with the suffix of the function name as name.
-          newRule(m[5..-1])
-          # Call the function.
-          send(m)
-        end
+      methods.grep(/^rule_/).sort.each do |m|
+        # Create a new rule with the suffix of the function name as name.
+        newRule(m[5..-1])
+        # Call the function.
+        send(m)
       end
     end
 
