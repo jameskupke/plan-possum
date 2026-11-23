@@ -358,7 +358,7 @@ EOT
       a << XMLNamedText.new(task['end', @scenarioIdx].to_s(@timeformat),
                             'Finish')
       a << XMLNamedText.new(durationToMsp(workSeconds), 'Work')
-      a << XMLNamedText.new('100.0', 'Cost')
+      a << XMLNamedText.new((@query.to_num * resource['rate', @scenarioIdx]).to_s, 'Cost')
       a << XMLNamedText.new('8', 'WorkContour')
       # The PercentWorkComplete value must be 0. Otherwise the completed
       # work of the assignments will be ignored.

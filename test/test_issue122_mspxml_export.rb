@@ -82,6 +82,43 @@ export "mspxml" {
 }
 EOT
 
+  # Same schedule as the reporter's project, but with non-zero resource rates
+  # so that assignment Cost can be checked against rate x effort.
+  TJP_RATED = <<'EOT'
+project issue122rated "Issue 122 Rated" 2012-12-20 +4m {
+  timezone "Europe/Berlin"
+  now 2013-01-10
+}
+resource max_meier "Max Meier" { rate 100.0 }
+resource r2 "R Two" { rate 200.0 }
+resource r3 "R Three" { rate 50.0 }
+task example_project "Example Project" {
+  start 2013-01-01
+  task example_task "Example Task" {
+    effort 10d
+    allocate max_meier
+    limits { dailymax 4h { resources max_meier } }
+  }
+  task split "Split" {
+    start 2013-02-01
+    effort 10d
+    allocate r2, r3
+  }
+  task ms "Milestone" {
+    start 2013-01-15
+    milestone
+  }
+}
+task plain "Plain" {
+  start 2013-01-01
+  duration 5d
+}
+export "mspxml" {
+  formats mspxml
+  loadunit weeks
+  scenarios plan
+}
+EOT
   def generate_xml(tjp = TJP)
     Dir.mktmpdir('issue122') do |tmpDir|
       file = File.join(tmpDir, 'issue122.tjp')
@@ -182,5 +219,17 @@ EOT
                    'CalendarUID must reference the Standard calendar')
       assert_equal('0', uid)
     end
+  end
+
+  def test_assignment_cost_reflects_rate_times_effort
+    xml = generate_xml(TJP_RATED)
+    assignments = xml.scan(/<Assignment>.*?<\/Assignment>/m)
+    assert_equal(3, assignments.length)
+    assn = assignments.find { |a| value(a, 'ResourceUID') == '1' }
+    header = assn.split('<TimephasedData>').first
+    assert_equal('1000.0', value(header, 'Cost'))
+    split = assignments.reject { |a| value(a, 'ResourceUID') == '1' }
+    c = split.map { |a| value(a.split('<TimephasedData>').first, 'Cost') }.sort
+    assert_equal([ '1000.0', '250.0' ], c)
   end
 end
