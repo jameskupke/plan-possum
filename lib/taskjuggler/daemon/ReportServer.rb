@@ -48,8 +48,9 @@ class TaskJuggler
       if (@pid = fork) == -1
         fatal('rs_fork_failed', 'ReportServer fork failed')
       elsif @pid.nil?
-        # Graceful shutdown on SIGTERM (#284); overrides the inherited trap.
+        # Graceful shutdown on SIGTERM/SIGINT (#284, audit-14); overrides the inherited trap.
         Kernel.trap('TERM') { terminate }
+        Kernel.trap('INT') { terminate }
         if logConsole
           # If the Broker wasn't daemonized, log stdout and stderr to PID
           # specific files.
