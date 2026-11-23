@@ -28,6 +28,7 @@ class TaskJuggler
   describe Tj3Daemon do
     after(:each) do
       File.delete('tj3d.log') if File.exist?('tj3d.log')
+      File.delete('tj3client.log') if File.exist?('tj3client.log')
     end
 
     # Run appMain with a stubbed broker and capture the tj3webd spawn.
@@ -72,6 +73,7 @@ class TaskJuggler
   describe WebServer do
     after(:each) do
       File.delete('tj3d.log') if File.exist?('tj3d.log')
+      File.delete('tj3client.log') if File.exist?('tj3client.log')
     end
 
     it 'should pass the URI file to the report servlet for port 0' do

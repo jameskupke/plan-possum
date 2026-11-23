@@ -29,8 +29,10 @@ class TaskJuggler
       @mandatoryArgs = '[<tjp file> [<tji file> ...] ...]'
 
       @mhi = MessageHandlerInstance.instance
-      @mhi.logFile = File.join(Dir.getwd, "/#{AppConfig.appName}.log")
-      @mhi.appName = AppConfig.appName
+      # App name is fixed for this program; do not read the mutable global
+      # AppConfig.appName, which another loaded app may have overwritten.
+      @mhi.logFile = File.join(Dir.getwd, '/tj3d.log')
+      @mhi.appName = 'tj3d'
       # By default show only warnings and more serious messages.
       @mhi.outputLevel = :warning
       @daemonize = true
