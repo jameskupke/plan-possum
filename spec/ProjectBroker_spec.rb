@@ -382,4 +382,151 @@ class TaskJuggler
 
   end
 
+  # Regression test for issue audit-14: SIGINT must be a graceful shutdown
+  # request, not a crash (#284 family). Untagged so it runs on all Ruby.
+  describe ProjectBroker do
+
+    it 'should shut down gracefully on SIGINT' do
+      Dir.mktmpdir('tj3d-sigint') do |dir|
+        uriFile = File.join(dir, 'broker.uri')
+        logFile = File.join(dir, 'tj3d.log')
+        pid = fork do
+          pb = ProjectBroker.new
+          pb.authKey = 'secret'
+          pb.daemonize = false
+          pb.logStdIO = false
+          pb.port = 0
+          pb.uriFile = uriFile
+          mh = MessageHandlerInstance.instance
+          mh.outputLevel = 1
+          mh.logLevel = 1
+          mh.logFile = logFile
+          pb.start
+          exit! 0
+        end
+        begin
+          i = 0
+          until File.exist?(uriFile)
+            raise 'Broker did not start' if (i += 1) > 100
+            sleep 0.1
+          end
+          DRb.start_service('druby://127.0.0.1:0')
+          pbi = DRbObject.new_with_uri(File.read(uriFile).chomp)
+          pbi.command('secret', :status, []).should match(/No projects registered/)
+
+          Process.kill('INT', pid)
+          deadline = Time.now + 10
+          status = nil
+          until status
+            raise 'Broker did not terminate' if Time.now > deadline
+            _, status = Process.waitpid2(pid, Process::WNOHANG)
+            sleep 0.1 unless status
+          end
+          # Graceful means exit 0 without a crash report, like tj3client
+          # terminate does.
+          status.exitstatus.should == 0
+          log = File.exist?(logFile) ? File.read(logFile) : ''
+          log.should_not match(/fatal/)
+          log.should_not match(/triggered a bug/)
+          File.exist?(uriFile).should be false
+        ensure
+          DRb.stop_service
+          begin
+            Process.kill('KILL', pid)
+            Process.waitpid(pid)
+          rescue Errno::ESRCH, Errno::ECHILD
+          end
+        end
+      end
+    end
+
+    it 'should terminate its ProjectServer children on SIGINT' do
+      Dir.mktmpdir('tj3d-sigint-prj') do |dir|
+        uriFile = File.join(dir, 'broker.uri')
+        logFile = File.join(dir, 'tj3d.log')
+        File.write(File.join(dir, 'p1.tjp'), <<~TJP)
+          project p1 "Probe One" "1.0" 2026-01-01 +1m
+          task t1 "Task One" { duration 1d }
+        TJP
+        pid = fork do
+          pb = ProjectBroker.new
+          pb.authKey = 'secret'
+          pb.daemonize = false
+          pb.logStdIO = false
+          pb.port = 0
+          pb.uriFile = uriFile
+          pb.projectFiles = [[ dir, 'p1.tjp' ]]
+          mh = MessageHandlerInstance.instance
+          mh.outputLevel = 1
+          mh.logLevel = 1
+          mh.logFile = logFile
+          pb.start
+          exit! 0
+        end
+        childPids = []
+        begin
+          i = 0
+          until File.exist?(uriFile)
+            raise 'Broker did not start' if (i += 1) > 100
+            sleep 0.1
+          end
+          DRb.start_service('druby://127.0.0.1:0')
+          pbi = DRbObject.new_with_uri(File.read(uriFile).chomp)
+          deadline = Time.now + 30
+          until pbi.command('secret', :status, []) =~ /ready/
+            raise 'Project did not become ready' if Time.now > deadline
+            sleep 0.2
+          end
+          psUri, psKey = pbi.getProject('secret', 'p1')
+          psUri.should_not be_nil
+          # Remember the children so the ensure block can kill orphans left
+          # behind by a failing (unfixed) broker.
+          childPids = `ps -o pid= --ppid #{pid}`.split.map(&:to_i)
+
+          Process.kill('INT', pid)
+          deadline = Time.now + 10
+          status = nil
+          until status
+            raise 'Broker did not terminate' if Time.now > deadline
+            _, status = Process.waitpid2(pid, Process::WNOHANG)
+            sleep 0.1 unless status
+          end
+          status.exitstatus.should == 0
+          log = File.exist?(logFile) ? File.read(logFile) : ''
+          log.should_not match(/fatal/)
+          log.should_not match(/triggered a bug/)
+          File.exist?(uriFile).should be false
+
+          # The ProjectServer child must be terminated, not orphaned.
+          ps = DRbObject.new_with_uri(psUri)
+          deadline = Time.now + 10
+          alive = true
+          while Time.now < deadline
+            begin
+              ps.ping(psKey)
+              sleep 0.1
+            rescue DRb::DRbError
+              alive = false
+              break
+            end
+          end
+          alive.should be false
+        ensure
+          DRb.stop_service
+          (childPids + [pid]).each do |p|
+            begin
+              Process.kill('KILL', p)
+            rescue Errno::ESRCH
+            end
+          end
+          begin
+            Process.waitpid(pid)
+          rescue Errno::ECHILD
+          end
+        end
+      end
+    end
+
+  end
+
 end
