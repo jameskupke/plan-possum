@@ -117,6 +117,45 @@ EOT
     check(text, ref)
   end
 
+  def test_time_invalid
+    # Invalid minutes must be rejected (time_bad_minute), not silently
+    # normalized. See audit-20.
+    mh = TaskJuggler::MessageHandlerInstance.instance
+
+    mh.reset
+    mh.outputLevel = :none
+    mh.trapSetup = true
+    assert_raise(TaskJuggler::TjRuntimeError) do
+      s = TaskJuggler::ProjectFileScanner.new('08:75')
+      s.open(true)
+      s.nextToken
+    end
+    assert_equal('time_bad_minute', mh.messages.last.id)
+    mh.trapSetup = false
+
+    mh.reset
+    mh.outputLevel = :none
+    mh.trapSetup = true
+    assert_raise(TaskJuggler::TjRuntimeError) do
+      s = TaskJuggler::ProjectFileScanner.new('24:01')
+      s.open(true)
+      s.nextToken
+    end
+    assert_equal('time_bad_time', mh.messages.last.id)
+    mh.trapSetup = false
+
+    mh.reset
+    mh.outputLevel = :none
+    mh.trapSetup = true
+    assert_raise(TaskJuggler::TjRuntimeError) do
+      s = TaskJuggler::ProjectFileScanner.new('25:00')
+      s.open(true)
+      s.nextToken
+    end
+    assert_equal('time_bad_hour', mh.messages.last.id)
+    mh.trapSetup = false
+  end
+
   def test_date
     text = <<'EOT'
 1970-01-01
