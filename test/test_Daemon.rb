@@ -70,5 +70,21 @@ class TestDaemon < Test::Unit::TestCase
     end
   end
 
+  # Foreground stop with an rc-configured pidFile must not warn
+  # cannot_delete_pidfile: start() never creates the file in that mode.
+  def test_stop_foreground_no_spurious_pidfile_warning
+    mhi = TaskJuggler::MessageHandlerInstance.instance
+    mhi.clear
+    daemon = TaskJuggler::Daemon.new
+    daemon.daemonize = false
+    daemon.pidFile = File.join(Dir.tmpdir,
+                              "tj3d-audit18-#{Process.pid}.pid")
+    daemon.stop
+    assert(mhi.messages.none? { |msg| msg.id == 'cannot_delete_pidfile' },
+           "spurious cannot_delete_pidfile on foreground stop")
+    assert(mhi.messages.none? { |msg| msg.message.to_s.include?('Cannote') },
+           "typo 'Cannote' must not appear")
+  end
+
 end
 
