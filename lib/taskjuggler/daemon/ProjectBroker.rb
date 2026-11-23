@@ -94,6 +94,9 @@ EOT
       # SIGTERM is a graceful shutdown request, not a crash (#284). stop must
       # run outside trap context (it locks mutexes), so defer it to a thread.
       Kernel.trap('TERM') { Thread.new { stop } }
+      # SIGINT is the same graceful-shutdown class as SIGTERM for an
+      # interactive Ctrl-C (#audit-14); route it to stop too.
+      Kernel.trap('INT') { Thread.new { stop } }
       debug('', "Starting project broker")
 
       # Setup a DRb server to handle the incomming requests from the clients.

@@ -84,6 +84,18 @@ class TaskJuggler
         # This is the child
         # Graceful shutdown on SIGTERM (#284); overrides the inherited broker trap.
         Kernel.trap('TERM') { terminate }
+        # SIGINT is the same graceful-shutdown class (#audit-14).
+        Kernel.trap('INT') { terminate }
+        # If the broker dies abnormally (crash/SIGKILL), no signal reaches us;
+        # watch the parent pid and self-terminate so we don't orphan the port.
+        parentPid = Process.ppid
+        Thread.new do
+          loop do
+            sleep 1
+            break if @terminate
+            terminate if Process.getppid != parentPid
+          end
+        end
         if @logConsole
           # If the Broker wasn't daemonized, log stdout and stderr to PID
           # specific files.
