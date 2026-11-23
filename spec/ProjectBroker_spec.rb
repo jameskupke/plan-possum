@@ -38,7 +38,7 @@ class TaskJuggler
     t.join
   end
 
-  describe ProjectBroker, :ruby => 1.9  do
+  describe ProjectBroker do
 
     it "can be started and stopped" do
       @pb = ProjectBroker.new
@@ -254,7 +254,7 @@ class TaskJuggler
 
   end
 
-  describe ProjectBrokerIface, :ruby => 1.9 do
+  describe ProjectBrokerIface do
 
     before do
       @pb = ProjectBroker.new
@@ -276,7 +276,7 @@ class TaskJuggler
         end
       end
 
-      it "should fail with wrong API version", :ruby => 1.9 do
+      it "should fail with wrong API version" do
         TaskJuggler::runBroker(@pb, @authKey) do
           @pbi.apiVersion(@authKey, 0).should == -1
         end

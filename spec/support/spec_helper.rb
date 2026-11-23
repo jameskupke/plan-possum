@@ -11,9 +11,7 @@
 # published by the Free Software Foundation.
 #
 
-RSpec.configure do |c|
-  c.filter_run_excluding :ruby => lambda {|version|
-    !(RUBY_VERSION.to_s =~ /^#{version.to_s}/)
-  }
-end
+# Legacy :ruby version-tag filtering removed: supported Ruby is 3.4.x, and
+# all formerly 1.9-tagged examples pass there. Keeping the filter only hid
+# coverage (audit-15).
 
