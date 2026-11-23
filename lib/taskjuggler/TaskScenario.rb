@@ -1851,6 +1851,40 @@ class TaskJuggler
         # For mandatory allocations with alternatives at least one of the
         # alternatives must be available.
         found = false
+
+        # For persistent allocations that already have a locked resource we
+        # must check that very resource (unless it is gone for good), not
+        # just any alternative. Otherwise the check can pass on an
+        # alternative while the locked resource is unavailable, leading to
+        # partial bookings of the other persistent mandatory resources.
+        if allocation.persistent && allocation.lockedResource
+          locked = allocation.lockedResource
+          gone = false
+          if @forward
+            gone = @currentSlotIdx >= locked.getMaxSlot(@scenarioIdx)
+          else
+            gone = @currentSlotIdx <= locked.getMinSlot(@scenarioIdx)
+          end
+          unless gone
+            # Still in range: the locked resource must be available.
+            allAvailable = true
+            locked.allLeaves.each do |resource|
+              if !limitsOk?(@currentSlotIdx, resource) ||
+                 !resource.available?(@scenarioIdx, @currentSlotIdx) ||
+                 takenMandatories.include?(resource)
+                allAvailable = false
+                break
+              else
+                takenMandatories << resource
+              end
+            end
+            found = allAvailable
+            # At least one mandatory resource is not available.
+            return unless found
+            next
+          end
+        end
+
         allocation.candidates(@scenarioIdx).each do |candidate|
           # When a resource group is marked mandatory, all members of the
           # group must be available.
