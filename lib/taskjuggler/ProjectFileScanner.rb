@@ -171,7 +171,7 @@ class TaskJuggler
         error('time_bad_hour', "Hour #{h} out of range (0 - 24)")
       end
       m = m.to_i
-      if m < 0 || h > 59
+      if m < 0 || m > 59
         error('time_bad_minute', "Minute #{m} out of range (0 - 59)")
       end
       if h == 24 && m != 0
