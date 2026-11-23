@@ -36,14 +36,21 @@ class TaskJuggler
 
     # Compute the total charge for the TimeInterval described by _period_.
     def turnover(period)
+      start = @task['start', @scenarioIdx]
+      finish = @task['end', @scenarioIdx]
+      # An unscheduled task (e.g. in an inactive scenario) has no start/end,
+      # so it contributes nothing instead of crashing.
+      return 0.0 if @mode == :onStart && start.nil?
+      return 0.0 if @mode == :onEnd && finish.nil?
+      return 0.0 if start.nil? || finish.nil?
+
       case @mode
       when :onStart
-        return period.contains?(@task['start', @scenarioIdx]) ? @amount : 0.0
+        return period.contains?(start) ? @amount : 0.0
       when :onEnd
-        return period.contains?(@task['end', @scenarioIdx]) ? @amount : 0.0
+        return period.contains?(finish) ? @amount : 0.0
       else
-        iv = period.intersection(TimeInterval.new(@task['start', @scenarioIdx],
-                                                  @task['end', @scenarioIdx]))
+        iv = period.intersection(TimeInterval.new(start, finish))
         if iv
           return (iv.duration / (60 * 60 * 24)) * @amount
         else
