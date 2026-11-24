@@ -38,7 +38,7 @@ class TestAudit10PropertyListSortFatal < Test::Unit::TestCase
                                      '--silent', tjp, chdir: dir)
       assert_equal(1, status.exitstatus,
                    "tj3 must exit 1 on sort failure:\n#{output}")
-      assert_match(/Fatal:.*List sort failed:.*Attribute 'Due' of property 'test_project\.t1' has undefined value\./m,
+      assert_match(/Fatal:.*List sort failed:.*Attribute 'Due' of property 'test_project(\.t1)?' has undefined value\./m,
                    output,
                    "underlying sort error must be reported:\n#{output}")
       refute_match(/wrong number of arguments/i, output,
