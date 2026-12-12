@@ -62,7 +62,7 @@ EOT
   s.test_files = Dir.glob('test/test_*.rb') +
                  (in_git_repository ? `git ls-files -- spec`.split("\n") : Dir.glob('spec/**/*_spec.rb'))
 
-  s.extra_rdoc_files = %w( README.rdoc COPYING )
+  s.extra_rdoc_files = %w( README.md COPYING )
   s.extra_rdoc_files << 'CHANGELOG' if File.file?('CHANGELOG')
 
   s.add_dependency('mail', '~> 2.7', '>= 2.7.1')

@@ -57,7 +57,7 @@ class TestPackageManifest < Test::Unit::TestCase
     assert_include lgpl, 'END OF TERMS AND CONDITIONS'
     assert_operator lgpl.bytesize, :>, 25_000
 
-    %w[COPYING COPYING.LGPL manual/fdl].each do |path|
+    %w[README.md COPYING COPYING.LGPL manual/fdl].each do |path|
       assert_include spec.files, path
       assert(File.file?(File.join(REPOSITORY, path)), "missing #{path}")
     end

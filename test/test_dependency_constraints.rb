@@ -24,7 +24,7 @@ class TestDependencyConstraints < Test::Unit::TestCase
   end
 
   def test_installation_guides_install_the_fork
-    %w[README.rdoc manual/Installation].each do |path|
+    %w[README.md manual/Installation].each do |path|
       guide = File.read(File.expand_path("../#{path}", __dir__))
       assert_match(/^ +gem install plan-possum$/, guide, path)
       assert_not_match(/gem (install|update|contents) taskjuggler\b/, guide, path)
@@ -33,7 +33,7 @@ class TestDependencyConstraints < Test::Unit::TestCase
 
   def test_installation_manual_documents_supported_ruby_floor
     installation = File.read(File.expand_path('../manual/Installation', __dir__))
-    repository_notes = File.read(File.expand_path('../README.rdoc', __dir__))
+    repository_notes = File.read(File.expand_path('../README.md', __dir__))
 
     assert_include installation, 'Ruby 3.4 or later'
     assert_include installation, 'Ruby versions are supported when they are covered by the project\'s test matrix.'
