@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    taskjuggler (3.8.4)
+    plan-possum (3.8.4)
       base64 (>= 0.2, < 1)
       drb (>= 2.2, < 3)
       mail (~> 2.7, >= 2.7.1)
@@ -102,7 +102,6 @@ PLATFORMS
   arm-linux-gnu
   arm-linux-musl
   arm64-darwin
-  ruby
   x86_64-darwin
   x86_64-freebsd
   x86_64-linux-gnu
@@ -111,9 +110,9 @@ PLATFORMS
 DEPENDENCIES
   base64 (>= 0.2, < 1)
   drb (>= 2.2, < 3)
+  plan-possum!
   rake (>= 13.1, < 14)
   rspec (~> 3.13)
-  taskjuggler!
   test-unit (>= 3.6, < 4)
 
 BUNDLED WITH

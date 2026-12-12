@@ -17,12 +17,12 @@ require 'taskjuggler/AppConfig'
 require 'taskjuggler/version'
 
 AppConfig.version = VERSION
-AppConfig.packageName = 'taskjuggler'
-AppConfig.softwareName = 'TaskJuggler'
+AppConfig.packageName = 'taskjuggler' # drives config-file lookup; keeps taskjuggler.rc compatibility
+AppConfig.softwareName = 'Plan Possum'
 AppConfig.packageInfo = 'A Project Management Software'
 AppConfig.copyright = '2006 - 2025'
-AppConfig.authors = [ 'Chris Schlaeger <cs@taskjuggler.org>' ]
-AppConfig.contact = 'http://www.taskjuggler.org'
+AppConfig.authors = [ 'James Kupke <git@jameskupke.com>' ]
+AppConfig.contact = 'https://git.sr.ht/~jameskupke/plan-possum'
 AppConfig.license = <<'EOT'
 This program is free software; you can redistribute it and/or modify it under
 the terms of version 2 of the GNU General Public License as published by the

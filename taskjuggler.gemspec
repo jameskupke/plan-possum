@@ -26,11 +26,11 @@ rescue LoadError
 end
 
 GEM_SPEC = Gem::Specification.new { |s|
-  s.name = 'taskjuggler'
+  s.name = 'plan-possum'
   s.version = PROJECT_VERSION
-  s.homepage = 'http://www.taskjuggler.org'
-  s.author = 'Chris Schlaeger'
-  s.email = 'chris@linux.com'
+  s.homepage = 'https://git.sr.ht/~jameskupke/plan-possum'
+  s.author = 'James Kupke'
+  s.email = 'git@jameskupke.com'
   s.summary = 'A Project Management Software'
   s.description = <<'EOT'
 TaskJuggler is a modern and powerful, Free and Open Source Software project
@@ -43,7 +43,7 @@ to the completion of the project. It assists you during project scoping,
 resource assignment, cost and revenue planning, risk and communication
 management.
 EOT
-  s.license = 'GPL-2.0-only'
+  s.licenses = ['GPL-2.0-only', 'LGPL-2.1-or-later', 'GFDL-1.3-or-later', 'MIT']
   s.require_path = 'lib'
   in_git_repository = `git rev-parse --is-inside-work-tree 2>/dev/null`.strip == 'true'
   source_files = if in_git_repository
@@ -54,7 +54,7 @@ EOT
                  end
   s.files = source_files +
             %w( .gemtest taskjuggler.gemspec Rakefile Gemfile Gemfile.lock
-                COPYING.LGPL ) +
+                COPYING COPYING.LGPL ) +
             # Generated files, not contained in Git repository.
             %w( data/tjp.vim ) + Dir.glob('manual/html/**/*') + Dir.glob('man/*.1')
   s.files << 'CHANGELOG' if File.file?('CHANGELOG')

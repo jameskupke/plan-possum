@@ -42,7 +42,7 @@ class TestPackageManifest < Test::Unit::TestCase
   def test_gem_manifest_lists_bundled_component_licenses
     spec = Gem::Specification.load(File.join(REPOSITORY, 'taskjuggler.gemspec'))
 
-    assert_equal ['GPL-2.0-only'], spec.licenses
+    assert_equal ['GPL-2.0-only', 'LGPL-2.1-or-later', 'GFDL-1.3-or-later', 'MIT'], spec.licenses
     lgpl = File.read(File.join(REPOSITORY, 'COPYING.LGPL'))
     assert_include lgpl, 'RubyGems metadata identifies `GPL-2.0-only` as the primary project license.'
     assert_include lgpl, 'not establish their legal compatibility'
