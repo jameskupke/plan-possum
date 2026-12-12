@@ -1,5 +1,11 @@
 == The TaskJuggler Software ==
 
+Plan Possum keeps all of the commands described below. You can also use
+possum project.tjp instead of tj3 project.tjp and
+possum man task instead of tj3man task. Run
+possum --help for all subcommands. Pass options after the
+subcommand, for example possum client --help.
+
 After the installation of a software package the first question that
 most users have is ''"How do I run it?"''. Many users expect to find
 an icon on their desktop or an entry in the start menu hierarchy.
@@ -220,4 +226,3 @@ reports for this project.
 it can be accessed by anybody on your local machine and by anybody
 that can reach your machine over the network! It will serve all
 reports of all projects that are hosted by the TaskJuggler daemon.''
-

@@ -21,6 +21,7 @@ require 'rbconfig'
 # launch. Then, all other modules can retrieve them from the global instance
 # as needed.
 class AppConfig
+  GEM_NAME = 'plan-possum'
 
   def initialize
     @@version = '0.0.0'
@@ -130,14 +131,11 @@ class AppConfig
     # always work.
     dirs << File.join(File.dirname(__FILE__), '..', '..', baseDir)
 
-    # This hopefully works for all setups. Otherwise we have to add more
-    # alternative pathes.
-    # This one is for RPM based distros like Novell
-    dirs << rubyBaseDir + "gems/" + versionDir + '/gems/' \
-        + @@packageName + '-' + @@version + "/#{baseDir}/"
-    # This one is for Debian based distros
-    dirs << rubyLibDir + '/gems/' \
-        + @@packageName + '-' + @@version + "/#{baseDir}/"
+    # Split RPM and Debian installs may still use the upstream data directory.
+    [GEM_NAME, @@packageName].each do |name|
+      dirs << "#{rubyBaseDir}gems/#{versionDir}/gems/#{name}-#{@@version}/#{baseDir}/"
+      dirs << "#{rubyLibDir}/gems/#{name}-#{@@version}/#{baseDir}/"
+    end
 
     dirs
   end

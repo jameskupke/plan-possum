@@ -13,6 +13,14 @@ require 'json'
 class TestPackageManifest < Test::Unit::TestCase
   REPOSITORY = File.expand_path('..', __dir__)
 
+  def test_distro_data_paths_follow_the_gem_name_not_the_config_name
+    spec = Gem::Specification.load(File.join(REPOSITORY, 'taskjuggler.gemspec'))
+    assert_equal 'taskjuggler', AppConfig.packageName
+    assert_equal 2, AppConfig.dataSearchDirs('data/css').count { |path|
+      path.end_with?("/gems/#{spec.full_name}/data/css/")
+    }
+  end
+
   def test_fedora_example_does_not_include_the_fedora_trademark_logo
     report = File.join(REPOSITORY, 'examples/Fedora-20/reports.tji')
     logo = File.join(REPOSITORY, 'examples/Fedora-20/icons/fedoralogo.png')
@@ -66,7 +74,7 @@ class TestPackageManifest < Test::Unit::TestCase
             files = Dir.glob('{bin,lib,data,manual,examples,h2m,tasks,test,spec}/**/*').
                         select { |file| File.file?(file) }
           end
-          files += %w(.gemtest Gemfile Gemfile.lock Rakefile taskjuggler.gemspec)
+          files += %w(.gemtest Gemfile Gemfile.lock Rakefile taskjuggler.gemspec .builds/freebsd.yml)
           files += Dir.glob('manual/html/**/*') + Dir.glob('man/*.1')
           print JSON.generate(files)
         RUBY
@@ -90,10 +98,11 @@ class TestPackageManifest < Test::Unit::TestCase
         assert_not_nil specification, 'gemspec should load without Git metadata'
         %w[h2m/tj3.h2m test/test_build_safety.rb test/test_changelog_tags.rb
            test/test_dependency_constraints.rb test/test_package_manifest.rb
-           tasks/gem.rake Gemfile.lock].each do |path|
+           tasks/gem.rake Gemfile.lock .builds/freebsd.yml].each do |path|
           assert_include specification.files, path
         end
         assert_include specification.executables, 'tj3'
+        assert_include specification.executables, 'possum'
       ensure
         $LOAD_PATH.shift if $LOAD_PATH.first == File.join(directory, 'lib')
       end

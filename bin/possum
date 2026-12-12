@@ -1,0 +1,5 @@
+#!/usr/bin/env ruby
+# SPDX-License-Identifier: GPL-2.0-only
+
+$:.unshift File.join(File.dirname(File.realpath(__FILE__)), '..', 'lib')
+require 'possum'

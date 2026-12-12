@@ -33,6 +33,9 @@ class TestTj3ManManualGeneration < Test::Unit::TestCase
              'index.html must be generated')
       assert(File.exist?(File.join(out, 'css', 'tjmanual.css')),
              'manual css must be copied')
+      intro = File.read(File.join(out, 'Intro.html'))
+      assert_include intro, 'href="https://planpossum.com">Plan Possum</a>'
+      assert_not_include intro, 'href="https://planpossum.com">TaskJuggler</a>'
       assert(!stderr.include?('triggered a bug'),
              'no bug banner expected')
     ensure

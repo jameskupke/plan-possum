@@ -26,23 +26,18 @@ rescue LoadError
 end
 
 GEM_SPEC = Gem::Specification.new { |s|
-  s.name = 'plan-possum'
+  s.name = AppConfig::GEM_NAME
   s.version = PROJECT_VERSION
   s.homepage = 'https://planpossum.com'
   s.metadata = { 'source_code_uri' => 'https://git.sr.ht/~jameskupke/plan-possum' }
   s.author = 'James Kupke'
   s.email = 'git@jameskupke.com'
-  s.summary = 'A Project Management Software'
+  s.summary = AppConfig.packageInfo
   s.description = <<'EOT'
-TaskJuggler is a modern and powerful, Free and Open Source Software project
-management tool. It's new approach to project planning and tracking is more
-flexible and superior to the commonly used Gantt chart editing tools.
-
-TaskJuggler is project management software for serious project managers. It
-covers the complete spectrum of project management tasks from the first idea
-to the completion of the project. It assists you during project scoping,
-resource assignment, cost and revenue planning, risk and communication
-management.
+Plan Possum schedules tasks from plain-text project files. Describe the work,
+dependencies and available people, then run possum to generate Gantt charts,
+HTML reports or CSV tables. This independent fork of TaskJuggler retains
+the project language and command-line tools.
 EOT
   s.licenses = ['GPL-2.0-only', 'LGPL-2.1-or-later', 'GFDL-1.3-or-later', 'MIT']
   s.require_path = 'lib'
@@ -55,7 +50,7 @@ EOT
                  end
   s.files = source_files +
             %w( .gemtest taskjuggler.gemspec Rakefile Gemfile Gemfile.lock
-                COPYING COPYING.LGPL ) +
+                COPYING COPYING.LGPL .builds/freebsd.yml ) +
             # Generated files, not contained in Git repository.
             %w( data/tjp.vim ) + Dir.glob('manual/html/**/*') + Dir.glob('man/*.1')
   s.files << 'CHANGELOG' if File.file?('CHANGELOG')

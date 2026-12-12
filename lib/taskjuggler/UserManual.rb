@@ -143,11 +143,11 @@ class TaskJuggler
       DIV.new('align' => 'center', 'style' => 'font-size:10px;') do
         [
           "Copyright (c) #{AppConfig.copyright} by " +
-          "#{AppConfig.authors.join(', ')}.",
+          "#{AppConfig.authors.join(', ')}. ",
           A.new('href' => AppConfig.contact) do
-            'TaskJuggler'
+            AppConfig.softwareName
           end,
-          ' is a trademark of Chris Schlaeger.'
+          ' is an independent fork of TaskJuggler, a trademark of Chris Schlaeger.'
         ]
       end
     end
@@ -199,9 +199,8 @@ class TaskJuggler
       html = HTMLDocument.new(:frameset)
       html.generateHead("The #{AppConfig.softwareName} User Manual",
                         { 'description' =>
-                          'A reference and user manual for the ' +
-                          'TaskJuggler project management software.',
-                          'keywords' => 'taskjuggler, manual, reference'})
+                          "User manual and syntax reference for #{AppConfig.softwareName}.",
+                          'keywords' => 'plan possum, taskjuggler, manual, reference'})
       html.html << FRAMESET.new('cols' => '15%, 85%') do
         [
           FRAMESET.new('rows' => '140,*') do

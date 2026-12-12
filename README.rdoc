@@ -1,135 +1,95 @@
-= About Plan Possum
+= Plan Possum
 
-Plan Possum is a maintained fork of {TaskJuggler}[http://www.taskjuggler.org]
-3.8.4. It keeps TaskJuggler's scheduler, command-line tools, project
-description language, and complete upstream Git history, and continues
-development with fixes and updates. Its repository is
-{git.sr.ht/~jameskupke/plan-possum}[https://git.sr.ht/~jameskupke/plan-possum].
+{Plan Possum}[https://planpossum.com] is a command-line project scheduler.
+Write tasks, dependencies and people's availability in a plain-text +.tjp+
+file. Run +possum+ to calculate dates and produce Gantt charts, HTML reports
+or CSV tables. Keep the file in version control to review changes to the plan.
 
-Notable changes so far:
+== Install from RubyGems
 
-* Requires Ruby 3.4 or later, with runtime dependencies explicitly declared.
-* Deterministic report ordering: entries with equal sort keys keep their input order.
-* Hardened input handling: safe YAML loading and argument-array command execution.
-* The Rake build loads only local tasks; no release or publishing tasks are included.
-* Linux is the primary tested platform.
+Use Ruby 3.4 or later and RubyGems. Linux is the primary development platform;
+the test suite also runs on FreeBSD.
 
-The {TaskJuggler}[http://www.taskjuggler.org] name and trademark belong to
-Chris Schlaeger. This fork is distributed under the same license as upstream
-TaskJuggler; see the Copyright and License section below.
+  gem install plan-possum
+  tj3 --version
 
-= About {TaskJuggler}[http://www.taskjuggler.org]
+The published 3.8.4 gem uses +tj3+. The version line should say
+<tt>(Plan Possum)</tt>. To try the new +possum+ command from source,
+see Development below. The upstream +taskjuggler+ gem also installs +tj3+. If you need both, use separate Ruby environments
+rather than overwriting the existing executables. Keep your +.taskjugglerrc+
+or +taskjuggler.rc+ configuration.
 
-TaskJuggler is a modern and powerful, Free and Open Source Software project
-management tool. Its new approach to project planning and tracking is more
-flexible and superior to the commonly used Gantt chart editing tools.
+== Schedule your first project
 
-TaskJuggler is project management software for serious project managers. It
-covers the complete spectrum of project management tasks from the first idea
-to the completion of the project. It assists you during project scoping,
-resource assignment, cost and revenue planning, risk management, and communication
-management.
+Save this as +shed.tjp+ in a new directory:
 
-TaskJuggler provides an optimizing scheduler that computes your project time
-lines and resource assignments based on the project outline and the
-constraints that you have provided. The built-in resource balancer and
-consistency checker will offload you from having to worry about irrelevant details
-and it will ring the alarm if the project gets out of hand. The flexible
-as-many-details-as-necessary approach allows you to plan your project as you
-go, making it also ideal for new management strategies such as Extreme
-Programming and Agile Project Management.
+  project shed "Community tool shed" 2027-03-01 +2w
+  resource crew "Garden crew"
 
-If you are about to build a skyscraper or just want to put together the
-release schedule of your open source project, TaskJuggler is the right
-tool for you. If you just want to draw nice looking Gantt charts to impress
-your boss or your investors, TaskJuggler might not be right for you. You
-can of course create nice looking Gantt charts. But it takes a little more
-effort to master its power. If you are up for this, TaskJuggler will
-become a companion that you don't want to miss anymore.
+  task frame "Build the frame" { effort 2d allocate crew }
+  task roof "Fit the roof" { depends frame effort 2d allocate crew }
+  task paint "Paint the shed" { depends roof effort 1d allocate crew }
 
-TaskJuggler is written in {Ruby}[http://www.ruby-lang.org/en/] and should
-be easily installable and usable on all popular operating systems. It may
-sound surprising at first, but this software does not need a graphical user
-interface. A command shell, a plain text editor (no word processor!), and a web
-browser is all you need for your work.
+  taskreport "schedule" {
+    formats html
+    columns name, start, end, chart
+  }
 
-= Features and Highlights
+Run the scheduler from that directory:
 
-== Basic Properties
+  tj3 shed.tjp
 
-* Manages tasks, resources and accounts of your project
-* Powerful to-do list management
-* Detailed reference manual
-* Simple installation
-* TaskJuggler is primarily tested on Linux; other platforms may work, but are not currently covered by the test matrix.
-* Full integration with Vim text editor
+Open +schedule.html+ in a browser. Painting starts on Friday, March 5.
+Change the roof effort from +2d+ to +3d+ and run the command again.
+Painting moves to Monday, March 8, because the crew has weekends off.
+Keep the generated asset directories alongside the report.
 
-== Advanced Scheduling
+For keyword help, run <tt>tj3man task</tt>. To generate the whole manual,
+run <tt>tj3man -m -d docs</tt> and open +docs/index.html+.
 
-* Automatic resource leveling and tasks conflict resolution
-* Unlimited number of scenarios (baselines) of the same project for what-if analysis
-* Flexible working hours and leave management
-* Support for shift working
-* Multiple time zone support
+== Why a fork?
 
-== Accounting
+Plan Possum maintains the project language and tools from
+{TaskJuggler}[https://www.taskjuggler.org] 3.8.4 on current Ruby versions.
+It preserves upstream history and adds scheduling fixes, deterministic
+report ordering and explicit runtime dependencies. This is an independent
+project, not an official TaskJuggler release.
 
-* Tasks may have initial costs, finishing costs
-* Resources may have usage based costs
-* Task and/or resource base cost models
-* Support for profit/loss analysis
+== Development and support
 
-== Reporting
+  git clone https://git.sr.ht/~jameskupke/plan-possum
+  cd plan-possum
+  bundle install
+  bundle exec rake test
+  bundle exec bin/possum --version
+  bundle exec bin/possum man task
 
-* Comprehensive and flexible reports so you can find the information you need when you need it
-* Powerful filtering functions to provide the right amount of detail to the right audience
-* Time and status sheet reporting infrastructure
-* Project tracking and status reporting with dashboard support
+To schedule the example above from source, save +shed.tjp+ in the checkout
+and run <tt>bundle exec bin/possum shed.tjp</tt>.
 
-== Scaling and Enterprise Features
+The new command runs the same tools with the same flags. No project or
+configuration changes are needed. The original commands remain available:
 
-* Projects can be combined into larger projects
-* Support for central resource allocation database
-* Manages roles and complex reporting lines
-* Powerful project description language with macro support
-* Scales well on multi-core or multi-CPU systems
-* Support for project management teams and revision control systems
-* Data export to Microsoft Project and Computer Associates Clarity
+  New command           Compatible command
+  possum project.tjp    tj3 project.tjp
+  possum man task       tj3man task
+  possum client         tj3client
+  possum daemon         tj3d
+  possum web            tj3webd
+  possum ss-receiver    tj3ss_receiver
+  possum ss-sender      tj3ss_sender
+  possum ts-receiver    tj3ts_receiver
+  possum ts-sender      tj3ts_sender
+  possum ts-summary     tj3ts_summary
 
-== Web Publishing and Groupware Functions
+Put the subcommand first, e.g. <tt>possum client --help</tt>.
 
-* HTML reports for web publishing
-* CSV data export for exchange with popular office software
-* iCalendar export for data exchange with calendar and productivity applications
-* Built-in web server for dynamic and interactive reports
-* Server based time sheet system for status and actual work reporting
+With +help2man+, +tar+ and +gzip+ installed, <tt>bundle exec rake build</tt>
+creates the gem and source archive in +pkg/+ without publishing them.
 
-= Installation
-
-Installation instructions can be found {here}[http://www.taskjuggler.org/tj3/manual/Installation.html#Installation].
-
-= Introduction and Tutorial
-
-To learn more about how to use TaskJuggler please see the {user
-manual}[http://www.taskjuggler.org/tj3/manual/index.html]. It also contains a
-{tutorial}[http://www.taskjuggler.org/tj3/manual/Tutorial.html#The_Tutorial_Your_first_Project]
-to get you started. It will tell you how to generate HTML reports
-like
-{these}[http://www.taskjuggler.org/tj3/examples/Tutorial/Overview.html]
-from such a {project
-description}[http://www.taskjuggler.org/tj3/examples/Tutorial/tutorial.tjp].
-
-= Getting Help and reporting Bugs
-
-There are several mailing list for TaskJuggler users and developers.
-Please see {this page}[http://www.taskjuggler.org/contact.html] for
-details. If you have a question about TaskJuggler usage, the user
-list is the best place to go. Please subscribe to the mailing list and help other
-users when you get more proficient in TaskJuggler.
-
-If you think that you have found a bug in the software, please view 
-the {bug reporting
-guidelines}[http://www.taskjuggler.org/tj3/manual/Reporting_Bugs.html#Reporting_Bugs_and_Sending_Feedback].
+Send questions and bug reports to git@jameskupke.com with the command,
++tj3+ and Ruby versions, expected and actual results, and a small example
+with private data removed.
 
 = Copyright and License
 
@@ -137,8 +97,9 @@ TaskJuggler is (c) 2006, 2007, 2008, 2009, 2010, 2011 by Chris Schlaeger <chris@
 
 This program is free software; you can redistribute it and/or modify
 it under the terms of {version 2 of the GNU General Public
-License}[http://www.gnu.org/licenses/old-licenses/gpl-2.0.html] as
+License}[https://www.gnu.org/licenses/old-licenses/gpl-2.0.html] as
 published by the Free Software Foundation. You accept the terms of
 this license by distributing or using this software.
 
-TaskJuggler[http://www.taskjuggler.org] is a trademark of Chris Schlaeger.
+TaskJuggler[https://www.taskjuggler.org] is a trademark of Chris Schlaeger.
+See COPYING and COPYING.LGPL for the license and bundled component notices.

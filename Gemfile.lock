@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    plan-possum (3.8.4)
+    plan-possum (3.9.0.pre.1)
       base64 (>= 0.2, < 1)
       drb (>= 2.2, < 3)
       mail (~> 2.7, >= 2.7.1)

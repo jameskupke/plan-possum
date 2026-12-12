@@ -27,6 +27,8 @@ class TaskJuggler
 
     include MessageHandler
 
+    attr_writer :commandName, :subcommands
+
     def initialize
       # Indent and width of options. The deriving class may has to change
       # this.
@@ -48,6 +50,7 @@ class TaskJuggler
     end
 
     def processArguments(argv)
+      command = @commandName || AppConfig.appName
       @opts = OptionParser.new
       @opts.summary_width = @optsSummaryWidth
       @opts.summary_indent = ' ' * @optsSummaryIndent
@@ -57,9 +60,13 @@ class TaskJuggler
                      "#{AppConfig.license}\n" +
                      "For more info about #{AppConfig.softwareName} see " +
                      "#{AppConfig.contact}\n\n" +
-                     "Usage: #{AppConfig.appName} [options] " +
+                     "Usage: #{command} [options] " +
                      "#{@mandatoryArgs}\n\n"
 
+      if @subcommands
+        @opts.separator "Schedule: possum project.tjp\nHelp: possum man task"
+        @opts.separator "Commands: #{@subcommands.join(', ')}"
+      end
       @opts.separator "\nOptions:"
       @opts.on('-c', '--config <FILE>', String,
                format('Use the specified YAML configuration file')) do |arg|
@@ -94,7 +101,7 @@ EOT
 # Display the software name and version in GNU format
 # as expected by help2man
 # https://www.gnu.org/prep/standards/standards.html#g_t_002d_002dversion
-        puts "#{AppConfig.appName} (#{AppConfig.softwareName}) #{AppConfig.version}\n"
+        puts "#{command} (#{AppConfig.softwareName}) #{AppConfig.version}\n"
 # To also display the copyright and license statements in GNU format
 # uncomment the following and remove the equivalent statements from
 # --help

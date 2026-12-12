@@ -1,269 +1,63 @@
 == Installation ==
 
-TaskJuggler 3.x is written in [http://www.ruby-lang.org Ruby]. It
-should run on any platform that Ruby is available on. It uses the
-standard Ruby mechanism for distribution, a package format called
-[http://docs.rubygems.org RubyGems].
+Plan Possum is a command-line scheduler. The gem is called ''''plan-possum'''';
+the scheduler command is ''''possum''''. The 3.8.4 release uses ''''tj3''''.
+The original commands continue to work with newer versions.
 
 === Requirements ===
 
-Ruby applications are platform independent. There is no need to
-compile anything. But TaskJuggler has a very small set of
-dependencies that you have to take care of first. Please make sure you
-have the minimum required version installed.
-
-==== Supported Operating Systems ====
-
-* '''Linux''': Linux is the primary development platform for
-TaskJuggler. Releases are tested on recent openSUSE versions.
-
-* '''Other Unix OSes''': Should work as well, but releases are not
-tested on these OSes.
-
-* '''Windows''': Windows7 and some older version of Windows should
-work. There is no maintainer for this platform, so all releases are
-not tested on this platform.
-
-* '''MacOSX''': Will probably work as well. Releases are not tested
-on this OS. Older MacOS versions will likely not work.
-
-If you are interested in becoming the maintainer for any of the
-currently unmaintained (and untested) OSes, please contact us via the
-developer mailing list.
-
-==== Other required Software ====
-
-* '''Ruby:''' TaskJuggler 3.x requires Ruby 3.4 or later. Ruby versions are supported when they are covered by the project's test matrix.
-
-You must have configured your system locale to be UTF-8 to work
-properly with non-ASCII characters.
-
-See below for instructions on how to use the latest and greatest Ruby
-version in parallel with your distribution Ruby.
-
-* '''RubyGems:''' If it did not come with your OS or the Ruby
-installation, see [http://docs.rubygems.org here] how to get and
-install it. RubyGems is a cross-platform package manager. It will
-download and install all other required software packages
-automatically when you install TaskJuggler. These packages are called
-Ruby gems.
-
-Other versions of Ruby (Rubinius, JRuby, etc.) may work but have not
-been tested.
+Use Ruby 3.4 or later, RubyGems and a UTF-8 locale. Linux is the primary
+development platform. The test suite also runs on FreeBSD.
+Ruby versions are supported when they are covered by the project's test matrix.
 
 === Installation Steps for Users ===
 
-==== The easy way ====
+Use a Ruby environment you can write to. If you also use the upstream
+TaskJuggler gem, install the two gems in separate environments. They
+provide the same commands and use the same configuration filenames,
+''''.taskjugglerrc'''' and ''''taskjuggler.rc''''.
 
-===== System Wide Installation =====
-
-TaskJuggler is a command line tool. It does not (yet) have a graphical
-user interface. To use it, you need to know how to open a command
-or terminal window. In this manual, we refer to it as your shell. The
-following paragraphs describe the commands you need to type into your
-[http://en.wikipedia.org/wiki/Shell_(computing) shell].
-
-On systems that already have Ruby and the gem package manager
-installed you can simply type the following command as root or admin
-user into your shell or command window:
-
-  gem install taskjuggler
-
-This will download and install the latest version from the
-[http://rubygems.org/gems/taskjuggler RubyGems.org] site.
-
-===== Installation into a local Directory =====
-
-If you don't want to install TaskJuggler for all users on the system,
-you can also install it into your home or data directory. This does
-not require root or admin permissions.
-
-The following steps describe the installation on a Linux system
-with the bash shell. You may have to use slightly different commands
-on a different operating system.
-
-Create a new directory ''''taskjuggler'''' in your $HOME directory for
-the installation to go into.
-
-  mkdir taskjuggler
-
-Install the gem and all dependencies.
-
-  gem install --install-dir taskjuggler taskjuggler-X.X.X.gem
-
-If you must use a proxy to access the Internet, you need to set a
-shell environment variable so ''''gem'''' can find and use it. The
-setting below needs to be adapted to your local environment. Check
-with your admin or IT department if needed.
-
-  export HTTP_PROXY=http://%USER%:%PASSWORD%@%SERVER%:%PORT%
-
-Configure your ''''PATH'''' variable to find the taskjuggler programs.
-
-  export PATH="${PATH}:${HOME}/taskjuggler/bin"
-
-Configure gem to find the installed files.
-
-  export GEM_HOME=${HOME}/taskjuggler
-
-The last two settings should also be added to your .profile file to
-make them permanent.
-
-That's it. You now should run TaskJuggler.
-
+  gem install plan-possum
   tj3 --version
 
-==== The manual way ====
+Check that the version line says Plan Possum. If the command is not found,
+check the executable directory listed by ''''gem environment'''' against
+your shell's PATH. To update an existing installation, run:
 
-If the easy way doesn't work for you, you need to download and install
-the packages manually.  Download TaskJuggler gem file from the
-[http://rubygems.org/gems/taskjuggler RubyGems.org] site.
+  gem update plan-possum
 
-A gem package is an operating system and architecture independent
-archive file for Ruby programs. You can install it on any system that
-has Ruby and RubyGems installed.  Normally, you should be logged-in
-as root or administrator to run the following installation command.
-Replace the X.X.X with the actual version that you have downloaded.
+For your first schedule, save the example from README.rdoc
+as ''''shed.tjp'''' in a new directory. Run the following command there
+and open ''''schedule.html'''' in your browser:
 
- gem install pkg/taskjuggler-X.X.X.gem 
+  tj3 shed.tjp
 
-It will install all components of the Gem in the appropriate place.
+For keyword help or a local copy of this manual, use:
 
-On user friendly Linux distributions, the start scripts will be
-installed in a standard directory like ''''/usr/bin''''. On Debian
-based distributions, the start scripts end up in a place like
-''''/var/lib/gems/1.8/bin/'''' that is not listed in the ''''PATH''''
-variable. You either have to create a symbolic link for each start
-script or add the directory to your PATH variable. If you use the
-standard [http://en.wikipedia.org/wiki/Bash bash shell], put the
-following line in your ''''${HOME}/.profile'''' file.
+  tj3man task
+  tj3man -m -d docs
 
- PATH=${PATH}:/var/lib/gems/1.8/bin/
+Open ''''docs/index.html''''. The [[Tutorial]] walks through a larger project.
 
-Windows and MacOS platforms may require similar steps.
+=== Installation Steps for Developers ===
 
-=== Update from older TaskJuggler 3.x versions ===
+Install Git and Bundler, then run:
 
-Updates work just like the installation.
+  git clone https://git.sr.ht/~jameskupke/plan-possum
+  cd plan-possum
+  bundle install
+  bundle exec bin/possum --version
+  bundle exec bin/possum man task
+  bundle exec rake test
 
- gem update taskjuggler
+To build a local gem with the generated manual, Vim syntax and man pages,
+install help2man, tar and gzip. In a clean checkout or extracted source
+archive, run:
 
-For downloaded or self-built packages use the following command:
+  bundle exec rake build
 
- gem update pkg/taskjuggler-X.X.X.gem
-
-
-=== Installing TaskJuggler from the Git Repository ===
-
-The following description is for developers and users that want to
-learn more about TaskJuggler or want to make improvements. TaskJuggler
-is [http://en.wikipedia.org/wiki/Open_source Open Source] software and
-you are encouraged to read and modify the source code.
-
-Before downloading the source, install the required dependencies. For development, use Ruby 3.4 or later and install the dependencies listed in the project's Gemfile with Bundler.
-
-To get the source code, the recommended way it to check out the
-latest code from the developer repository. To do this, you need to
-have [http://www.kernel.org/pub/software/scm/git/docs/ git] installed.
-
-Then checkout the source code with the following command
-
- git clone git@github.com/taskjuggler/TaskJuggler.git
-
-Make sure you have removed all previously installed instances of
-TaskJuggler from your system before doing so. It is a common mistake
-to have an old version of the TaskJuggler installed and then use parts
-of the old and new version together.
-
-If your Ruby installation does not come with the
-[http://rake.rubyforge.org Rake] build tool, you need to install it
-now.
-
-If you are interested in a code coverage analysis, you need to also
-install the [http://eigenclass.org/hiki.rb?rcov rcov] code coverage
-analysis tool. This tool is not needed for most developers. You can
-safely ignore the warning during rake builds if you don't have it
-installed.
-
-The following command will create a gem package from the source code.
-
- cd taskjuggler3; rake gem
- 
-If you plan to modify the TaskJuggler files, creating and installing
-the gem file for every test run is not very comfortable. To run tj3
-from source put the following code in your ''''.profile'''' file.
-This is for users of the bash shell. Adapt it accordingly if you use
-another shell. 
-
- # Make sure the shell finds the TaskJuggler programs
- export PATH=${PATH}:${TASKJUGGLER_DIR}/bin
-
-=== Quickly switching between various TaskJuggler 3.x versions ===
-
-One of the benefits of using TaskJuggler from the Git repository is
-the ability to get the latest bug fixes. If a bug was reported, it is
-usually fixed fairly quickly, but it can take several weeks before
-the next official release happens. The following commands must all be
-executed from within the checked-out Git directory.
-
- git pull
-
-gets you the latest changes. We usually try to keep the head branch
-stable. Using it should not be much more risky than using a regular
-release. Nevertheless, problems can occur and a fixed version might
-take a few days.
-
- git checkout -f XXXXXXXX
-
-will switch your current working copy to the version with commit ID
-XXXXXXXX. Alternatively, you can also use tag names.
-
- git checkout -f release-0.0.10
-
-This will switch to the released version 0.0.10.
-
- git tag
-
-provides you with a list of all tags.
-
-TaskJuggler 3.x is written in Ruby. There is no make or build process
-needed to run it from a source checkout. The tutorial, manual and some
-other parts do require a build step.
-
-  rake build
-
-The TaskJuggler Rake release task has not been verified for this fork. Avoid running `rake release`; it may publish artifacts. The local `rake build` command above creates a gem without publishing it.
-
-=== Installing a newer Ruby version ===
-
-The helper below builds a parallel Ruby version from source for systems
-that do not yet package Ruby 3.4. It builds Ruby 3.4 without installing it
-system-wide.
-
-This section only covers Linux. For other operating system, please
-search the web for instructions. If you want to contribute the
-description for another OS, please see [[How_To_Contribute]].
-
-First, you need to download the source code of the latest stable
-release from
-[http://www.ruby-lang.org/en/downloads/ www.ruby-lang.org].
-
-The source code is distributed as zipped tarfile. You can extract it
-like this. Change the file name to the actual version you have
-downloaded.
-
-  tar -Zxvf ruby-X.X.X-*.tar.gz
-
-This will create a directory with the same name as the archive, but
-without the ''''.tar.gz'''' extension. 
-
-Before you continue, make sure you have all the necessary packages
-installed to compile ruby. That would be everything you need to
-compile C programs. That includes gcc, make, zlib and libyaml. If
-something is missing, you will run into problems in the next 2 steps.
-It's sometimes not obvious which package to install to fix the issue.
-
-The remaining Ruby 1.9-specific build instructions are obsolete because TaskJuggler now requires Ruby 3.4+. Use the distribution's standard RubyGems installation guidance, ensuring `ruby` and `gem` resolve to the same supported Ruby 3.4+ installation:
+The gem and source archive appear in ''''pkg/''''. This command does not
+publish them. Do not use a release task to test a build; it may publish artifacts.
 
 === Installing the Vim Support ===
 
@@ -284,15 +78,14 @@ If you have never customized Vim, you need to create a few
 directories first.
 
   cd ${HOME}
-  mkdir .vim
-  mkdir .vim/syntax
+  mkdir -p .vim/syntax
 
 Then copy the syntax file ''''tjp.vim'''' into the vim syntax
 directory. The following command works if you have installed
-TaskJuggler as a gem with the system provided Ruby. For other cases,
+Plan Possum as a gem with the system provided Ruby. For other cases,
 you may have to modify it accordingly.
 
-  cp `gem contents taskjuggler | fgrep tjp.vim` .vim/syntax
+  cp `gem contents plan-possum | fgrep tjp.vim` .vim/syntax
 
 Now we have to make sure Vim detects the file. Edit the
 ''''.vim/filetype.vim'''' file to contain the following section.
@@ -329,4 +122,3 @@ should have the following features available:
   '''':cp''''.
 * Move the cursor over any TaskJuggler syntax keyword and press
   ''''shift-k'''' to get the manual page for this keyword.
-

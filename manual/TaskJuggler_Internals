@@ -20,8 +20,8 @@ Users are also encouraged to read the actual source code. It can be
 found in ''''Project.rb'''', ''''TaskScenario.rb'''',
 ''''ResourceScenario.rb'''' and ''''Allocation.rb''''. All these files
 can be found in the ''''lib/taskjuggler'''' directory. You can also
-browse the sources on [https://github.com/taskjuggler/TaskJuggler
-github].
+browse the sources on [https://git.sr.ht/~jameskupke/plan-possum
+SourceHut].
 
 The scheduler needs to determine the start and end date for all tasks
 that don't have such dates yet. To deal with multiple concurrent time

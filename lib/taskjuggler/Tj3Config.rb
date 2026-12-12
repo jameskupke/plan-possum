@@ -19,9 +19,9 @@ require 'taskjuggler/version'
 AppConfig.version = VERSION
 AppConfig.packageName = 'taskjuggler' # drives config-file lookup; keeps taskjuggler.rc compatibility
 AppConfig.softwareName = 'Plan Possum'
-AppConfig.packageInfo = 'A Project Management Software'
-AppConfig.copyright = '2006 - 2025'
-AppConfig.authors = [ 'James Kupke <git@jameskupke.com>' ]
+AppConfig.packageInfo = 'Project scheduling from plain-text files'
+AppConfig.copyright = '2006 - 2026'
+AppConfig.authors = [ 'Chris Schlaeger', 'James Kupke <git@jameskupke.com>' ]
 AppConfig.contact = 'https://planpossum.com'
 AppConfig.license = <<'EOT'
 This program is free software; you can redistribute it and/or modify it under
