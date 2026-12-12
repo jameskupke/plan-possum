@@ -1,21 +1,13 @@
-== The TaskJuggler Software ==
+== Plan Possum Software ==
 
-Plan Possum keeps all of the commands described below. You can also use
-possum project.tjp instead of tj3 project.tjp and
+The development version keeps all of the commands described below. Use
+possum project.plan instead of tj3 project.plan and
 possum man task instead of tj3man task. Run
 possum --help for all subcommands. Pass options after the
 subcommand, for example possum client --help.
 
-After the installation of a software package the first question that
-most users have is ''"How do I run it?"''. Many users expect to find
-an icon on their desktop or an entry in the start menu hierarchy.
-Don't bother looking for them, you won't find any for TaskJuggler. As
-we have mentioned before, TaskJuggler is a command line program. All
-the components are started from a shell by typing in the command name.
-
-This chapter describes the most important TaskJuggler commands and
-how to use them. If you haven't used command line programs before,
-don't worry - you will quickly get used to it.
+Both commands accept .plan and .tjp projects with .planinc and .tji includes.
+For the published 3.8.4 gem use tj3 with .tjp and .tji files only.
 
 === ''''tj3'''' ===
 
@@ -24,11 +16,11 @@ most. It reads in your project files and schedules them. In case
 there are no errors, it will also generate all the reports that you
 have defined in your project files. It requires at least one
 parameter, the name of your main project file. In case your main
-project file is called ''''tutorial.tjp'''' you can process it by typing
+project file is called ''''tutorial.plan'''' you can process it by typing
 
- tj3 tutorial.tjp
+ possum tutorial.plan
 
-You will see an output similar to the one below.
+For comparison, here is the historical output from the original tool:
 
   > tj3 tutorial.tjp
   TaskJuggler v3.0.0 - A Project Management Software
@@ -95,7 +87,7 @@ get this user manual (browser).
 
 === ''''tj3d'''' ===
 
-''''tj3d'''' is the TaskJuggler daemon. It is a program that runs
+''''tj3d'''' is the Plan Possum daemon. It is a program that runs
 in the background, disconnected from your shell to provide certain
 services. It can generate reports on demand and processes incoming
 time sheets or status reports.
@@ -103,13 +95,13 @@ time sheets or status reports.
 Depending on the size of your project the scheduling time can take
 several minutes or more. Since all operations need to be done on the
 data of a scheduled project, it makes sense to have this data readily
-available. This is the job of the TaskJuggler server or daemon in
+available. This is the job of the Plan Possum server or daemon in
 Linux lingo. The program is called ''''tj3d''''. When started, it
 automatically disconnects from the terminal and runs in the
 background. All interactions with the server are done via the TCP/IP
 protocol. For security reasons, only connections from the same
 machine (localhost) are accepted. To get access, all clients must
-provide an authentication key. A TaskJuggler server can serve any
+provide an authentication key. A Plan Possum server can serve any
 number of projects. Once a project has been loaded successfully,
 clients can retrieve the data in form of reports. Projects are
 identified by their project ID. If a newly added project has the same
@@ -118,7 +110,7 @@ the old project once it was scheduled successfully. Before you start
 the server, you need to provide a configuration file with some basic
 settings.
 
-All taskjuggler components can use the same TaskJuggler configuration
+All Plan Possum components can use the same configuration
 file. The format is a simple plain text format that follows the
 [http://www.yaml.org/ YAML specification]. The file should be called
 ''''.taskjugglerrc'''' or ''''taskjuggler.rc''''. The settings are
@@ -130,13 +122,13 @@ structured by sections. Section names always start with an underscore.
      logLevel: 3
      outputLevel: 3
 
-This file sets the authentication key for all TaskJuggler components.
+This file sets the authentication key for all Plan Possum components.
 You must replace ''topsecret'' with your own random character
 sequence.
 
 For the purpose of this documentation we assume you have a local user
 called ''taskjuggler'' and your project data in
-''''/home/taskjuggler/project/prj''''. Your TaskJuggler configuration
+''''/home/taskjuggler/project/prj''''. Your Plan Possum configuration
 should then be put into
 ''''/home/taskjuggler/project/prj/.taskjugglerrc''''.
 
@@ -168,7 +160,7 @@ with only trusted users!
 
 === ''''tj3client'''' ===
 
-To control the TaskJuggler server, you need to use the TaskJuggler
+To control the Plan Possum server, you need to use the Plan Possum
 client. You can use the client to add or remove projects from the
 server, inquire the status of loaded projects. It can also be used to
 show the available reports for each project and to generate report or
@@ -183,7 +175,7 @@ with the authentication key.
 will provide a full list of supported commands. To load a project
 simply type
 
- tj3client add yourproject.tjp
+ possum client add yourproject.plan
 
 In case there were no errors
 
@@ -225,4 +217,4 @@ reports for this project.
 ''WARNING: Please be aware that the web server when you have started
 it can be accessed by anybody on your local machine and by anybody
 that can reach your machine over the network! It will serve all
-reports of all projects that are hosted by the TaskJuggler daemon.''
+reports of all projects that are hosted by the Plan Possum daemon.''

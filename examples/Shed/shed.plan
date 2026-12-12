@@ -1,0 +1,11 @@
+project shed "Community tool shed" 2027-03-01 +2w
+include "crew.planinc"
+
+task frame "Build the frame" { effort 2d allocate crew }
+task roof "Fit the roof" { depends frame effort 2d allocate crew }
+task paint "Paint the shed" { depends roof effort 1d allocate crew }
+
+taskreport "schedule" {
+  formats html
+  columns name, start, end, chart
+}

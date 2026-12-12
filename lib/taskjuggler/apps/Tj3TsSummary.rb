@@ -38,10 +38,9 @@ class TaskJuggler
     def processArguments(argv)
       super do
         @opts.banner.prepend(<<'EOT'
-This program can be used to send out individual copies and a summary of all
-accepted time sheets a list of email addresses. The directory structures for
-templates and submitted time sheets must be present. The project data will be
-accesses via tj3client from a running TaskJuggler server process.
+Email individual copies and a summary of accepted time sheets. Requires the
+template and submitted time sheet directories. Uses tj3client to fetch
+project data from the Plan Possum daemon.
 
 EOT
 	)

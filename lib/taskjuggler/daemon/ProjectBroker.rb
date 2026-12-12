@@ -106,7 +106,7 @@ EOT
         DRb.install_acl(ACL.new(%w[ deny all
                                     allow 127.0.0.1 ]))
         @uri = DRb.start_service("druby://127.0.0.1:#{@port}", brokerIface).uri
-        info('daemon_uri', "TaskJuggler daemon is listening on #{@uri}")
+        info('daemon_uri', "Plan Possum daemon is listening on #{@uri}")
       rescue
         error('port_in_use', "Cannot listen on port #{@port}: #{$!}")
       end
@@ -143,7 +143,7 @@ EOT
         end
       end
 
-      info('daemon_terminated', 'TaskJuggler daemon terminated')
+      info('daemon_terminated', 'Plan Possum daemon terminated')
     end
 
     # All remote commands must provide the proper authentication key. Usually

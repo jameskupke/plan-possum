@@ -68,10 +68,10 @@ class TaskJuggler
           :descr => 'Display the status of the available projects' },
         { :label => 'terminate',
           :args  => [],
-          :descr => 'Terminate the TaskJuggler daemon' },
+          :descr => 'Terminate the Plan Possum daemon' },
         { :label => 'add',
-          :args  => [ 'tjp file', '*tji file'],
-          :descr => 'Add a new project or update and existing one' },
+          :args  => [ 'project file', '*include file'],
+          :descr => 'Add a new project or update an existing one' },
         { :label => 'update',
           :args => [],
           :descr => 'Reload all projects that have modified files and '+
@@ -81,7 +81,7 @@ class TaskJuggler
           :descr => 'Remove the project with the specified ID from the ' +
                     'daemon' },
         { :label => 'report',
-          :args  => [ 'project ID', '+report ID', '!=', '*tji file'],
+          :args  => [ 'project ID', '+report ID', '!=', '*include file'],
           :descr => 'Generate the report with the provided ID for ' +
                     'the project with the given ID'},
         { :label => 'list-reports',
@@ -102,8 +102,8 @@ class TaskJuggler
     def processArguments(argv)
       super do
         prebanner = <<'EOT'
-The TaskJuggler client is used to send commands and data to the TaskJuggler
-daemon. The communication is done via TCP/IP.
+Send commands and data to the Plan Possum daemon via TCP/IP.
+Use .plan or .tjp for projects and .planinc or .tji for includes.
 
 The following commands are supported:
 
@@ -373,7 +373,7 @@ EOT
         return @broker.command(@authKey, command, args)
       rescue
         error('tjc_call_srv_failed',
-              "Call to TaskJuggler server on host '#{@host}' " +
+              "Call to Plan Possum server on host '#{@host}' " +
               "port #{@port} failed: #{$!}")
       end
     end

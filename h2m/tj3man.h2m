@@ -1,5 +1,5 @@
 [NAME]
-tj3man \- get documentation for TaskJuggler keywords or generate user manual
+tj3man \- get documentation for Plan Possum keywords or generate the user manual
 
 [ENVIRONMENT]
 
@@ -19,4 +19,4 @@ tj3man --html
 
 tj3(1)
 
-The TaskJuggler manual is also available online at http://www.taskjuggler.org/tj3/manual/.
+Run tj3man \-m \-d docs to generate the Plan Possum manual.

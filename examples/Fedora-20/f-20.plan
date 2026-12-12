@@ -2437,6 +2437,6 @@ task ${content}${major} "${content_title} ${major}" {
 
 } # Bitter End
 
-include "reports.tji"
+include "reports.planinc"
 
 tagfile "tags"

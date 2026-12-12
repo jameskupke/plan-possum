@@ -13,6 +13,7 @@
 #
 
 require 'taskjuggler/TextParser'
+require 'taskjuggler/FileList'
 require 'taskjuggler/ProjectFileScanner'
 require 'taskjuggler/TjpSyntaxRules'
 require 'taskjuggler/RichText'
@@ -52,9 +53,8 @@ class TaskJuggler
     def open(file, master, fileNameIsBuffer = false)
       @scanner = ProjectFileScanner.new(file)
       # We need the ProjectFileScanner object for error reporting.
-      if master && !fileNameIsBuffer && file != '.' && file[-4, 4] != '.tjp'
-        error('illegal_extension', "Project file name must end with " +
-              '\'.tjp\' extension')
+      if master && !fileNameIsBuffer && file != '.' && !file.end_with?(*FileList::PROJECT_SUFFIXES)
+        error('illegal_extension', 'Project file name must end with .plan or .tjp')
       end
       @scanner.open(fileNameIsBuffer)
 

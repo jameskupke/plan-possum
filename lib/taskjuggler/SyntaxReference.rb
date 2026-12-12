@@ -144,7 +144,8 @@ class TaskJuggler
     # support navigating through the syntax reference.
     def generateHTMLnavbar(directory, keywords)
       html = HTMLDocument.new
-      head = html.generateHead('TaskJuggler Syntax Reference Navigator')
+      title = "#{AppConfig.softwareName} Syntax Reference Navigator"
+      head = html.generateHead(title)
       head << XMLElement.new('base', 'target' => 'display')
       html.html << (body = XMLElement.new('body'))
 
@@ -173,7 +174,7 @@ class TaskJuggler
       html.write(directory + 'navbar.html')
 
       html = HTMLDocument.new
-      head = html.generateHead('TaskJuggler Syntax Reference Navigator')
+      head = html.generateHead(title)
       head << XMLElement.new('base', 'target' => 'navigator')
       html.html << (body = XMLElement.new('body'))
 

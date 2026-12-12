@@ -185,9 +185,9 @@ class TaskJuggler
 
       html = HTMLDocument.new
       head = html.generateHead(@project['name'] + " - #{get('title') || @name}",
-                               { 'description' => 'TaskJuggler Report',
+                               { 'description' => "#{AppConfig.softwareName} Report",
                                  'keywords' =>
-                                   'taskjuggler, project, management' },
+                                   "#{AppConfig.softwareName}, project, management" },
                                a('rawHtmlHead'))
       if a('selfcontained')
         auxSrcDir = AppConfig.dataDirs('data/css')[0]
@@ -306,7 +306,12 @@ EOT
           $stdout.write(@content.to_tjp)
         else
           fileName = absoluteFileName(@name)
-          fileName += a('definitions').include?('project') ? '.tjp' : '.tji'
+          # Sheet senders and receivers exchange .tji files regardless of master.
+          if @typeSpec == :export
+            fileName += @project.inputFiles.exportSuffix(a('definitions').include?('project'))
+          else
+            fileName += '.tji'
+          end
           createOutputDir(fileName)
           File.open(fileName, 'w') { |f| f.write(@content.to_tjp) }
         end
@@ -448,7 +453,7 @@ EOT
     def dataDirError(dirName, dirs)
       error('data_dir_error', <<"EOT",
 Cannot find the #{dirName} directory. This is usually the result of an
-improper TaskJuggler installation. If you know the directory, you can use the
+improper Plan Possum installation. If you know the directory, you can use the
 TASKJUGGLER_DATA_PATH environment variable to specify the location.  The
 variable should be set to the path without the /data at the end. Multiple
 directories must be separated by colons. The following directories have been

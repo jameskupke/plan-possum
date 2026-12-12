@@ -1,40 +1,25 @@
 == The Tutorial: Your first Project ==
 
-We have mentioned already that TaskJuggler uses plain text files that
-capture the known parts of the project. As you will see now, the syntax
-of these files is easy to understand and very intuitive. This chapter
-will walk you step by step through your first project. You create the
-project plan for a made-up accounting software project. This project
-demonstrates most of the commonly used features of TaskJuggler. It
-also includes some of the more advanced concepts that you may or may
-not need for your projects. Don't get scared by them. You can use
-them once you are more familiar with TaskJuggler and your projects
-grow larger. The complete tutorial example comes with your
-TaskJuggler software installation. You can use the following command
-to find the base directory of the example projects.
+This chapter walks through planning an accounting software project.
+Open ''''examples/Tutorial/tutorial.plan'''' in the Plan Possum checkout
+with any plain text editor. The published 3.8.4 gem contains the same
+example as ''''examples/Tutorial/tutorial.tjp''''. To locate the gem, run:
 
-  ruby -e "puts Gem::Specification.find_by_name('taskjuggler').gem_dir"
-
-The file for the tutorial project is called
-''''examples/Tutorial/tutorial.tjp''''. You can use any plain text
-editor to view and modify it.
+  ruby -e "puts Gem::Specification.find_by_name('plan-possum').gem_dir"
 
 === Starting the project ===
 
-Every TaskJuggler project file must start with the [[project]]
-property. It tells TaskJuggler the name of your project and a start
-and end date. The start and end dates don't need to be exact, but must
-fit all tasks of the project. It is the time interval the TaskJuggler
-scheduler will use to fit the tasks in. So, make it large enough for
-all your tasks to fit in. But don't make it too large, because this
-will result in longer scheduling times and higher memory consumption.
+Every Plan Possum project file must start with the [[project]]
+property. It specifies the project name and the time interval available
+for scheduling. Allow enough time for all tasks, but avoid an excessively
+large interval because it increases scheduling time and memory use.
 
 <[example file="tutorial" tag="header1"]>
 
-All TaskJuggler properties have a unique ID, a name, and a set of
+All project properties have a unique ID, a name, and a set of
 optional attributes. The name must always be specified. The ID can be
 omitted if you never have to reference the property from another
-context. If you omit the ID, TaskJuggler will automatically generate a
+context. If you omit the ID, Plan Possum will automatically generate a
 unique ID. The optional attributes are always enclosed in curly
 braces. If no optional attributes are specified, the braces can be
 omitted as well. In this example we will introduce a number of the
@@ -54,10 +39,10 @@ character strings, numbers or symbols. Strings must be enclosed in
 single or double quotes. The argument types and meaning is explained
 for each keyword in the syntax reference section of this manual.
 
-TaskJuggler manages all events with an accuracy of up to 15 minutes.
+Plan Possum manages all events with an accuracy of up to 15 minutes.
 In many cases, you don't care about this level of accuracy.
 Nevertheless, it's good to have it when you need it. All dates can
-optionally be extended by a time. By default, TaskJuggler assumes
+optionally be extended by a time. By default, Plan Possum assumes
 that all times are UTC (world time) times. If you prefer a different
 time zone, you need to use the [[timezone]] attribute.
 
@@ -78,7 +63,7 @@ Because each culture has its own way of specifying dates and numbers,
 the format for these is configurable.  Use the [[timeformat]]
 attribute to specify the default format for dates. This format is used
 for reports, it does not affect the way you specify dates in the
-project files. Here you always need to use the [[date|TaskJuggler date
+project files. Here you always need to use the [[date|Plan Possum date
 notation]].
 
 <[example file="tutorial" tag="formats"]>
@@ -88,8 +73,8 @@ the reports. Use the [[numberformat]] and [[currencyformat]]
 attributes for this.
 
 The attribute [[now]] is used to set the current day for the
-scheduler to another value than to the moment your invoke TaskJuggler.
-If this attribute is not present, TaskJuggler will use the current
+scheduler to another value than to the moment your invoke Plan Possum.
+If this attribute is not present, Plan Possum will use the current
 moment of time to determine where you are with your tasks. To get a
 defined result for the reports in this example we've picked a specific
 date that fits our purpose here. In your projects, you would use
@@ -105,7 +90,7 @@ of the task that are scenario specific may vary. In this example we
 assume that the project got delayed and use a second scenario that we
 name "Delayed" to describe the actual project. The scenario property
 is used to specify the scenarios. The delayed scenario is nested into
-the plan scenario.  This tells TaskJuggler to use all values from the
+the plan scenario.  This tells Plan Possum to use all values from the
 plan scenario also for the second scenario unless the second scenario
 has it's own values. This is a very easy but also powerful way to
 analyze the impact of certain changes to the plan of record.  We'll
@@ -116,7 +101,7 @@ compare the results.
 
 To summarize the above, let's look at the complete header again.
 Don't get scared by the wealth of attributes here. They are all
-optional and mostly used to illustrate the flexibility of TaskJuggler.
+optional and mostly used to illustrate the flexibility of Plan Possum.
 
 <[example file="tutorial" tag="header2"]>
 
@@ -126,9 +111,9 @@ For this tutorial, we also like to do a simple profit and loss
 analysis of the project. We will track labor cost versus customer
 payments. To calculate the labor costs we have to specify the default
 daily costs of an employee. This can be changed for certain employees
-later, but it illustrates an important concept of TaskJuggler –
+later, but it illustrates an important concept of Plan Possum –
 inheritance of attributes. In order to reduce the size of the
-TaskJuggler project file to a readable minimum, properties inherit
+Plan Possum project file to a readable minimum, properties inherit
 many attributes from their enclosing scopes. We'll see further below,
 what this actually means. Right after the project property we are at
 top-level scope, so this is the default for all following properties.
@@ -140,8 +125,8 @@ resources. All subsequently declared resources will get this rate. But
 it can certainly be changed to a different rate at group or individual
 resource level.
 
-You may also want to tell TaskJuggler about holidays that affect
-all resources. Global holidays are time periods where TaskJuggler
+You may also want to tell Plan Possum about holidays that affect
+all resources. Global holidays are time periods where Plan Possum
 does not do any resource assignments to tasks.
 
 <[example file="tutorial" tag="vacation"]>
@@ -152,7 +137,7 @@ individual resources or groups of resources can be defined similarly.
 
 === Macros ===
 
-Macros are another TaskJuggler feature to save you typing work and to
+Macros are another Plan Possum feature to save you typing work and to
 keep project files small and maintainable. Macros are text patterns
 that can be defined once and inserted multiple times in the project
 file. A [[macro]] always has a name and the text pattern is enclosed
@@ -161,16 +146,16 @@ by square brackets.
 <[example file="tutorial" tag="macro"]>
 
 To use the macro you simply have to write
-''''${allocate_developers}'''' and TaskJuggler will replace the term
+''''${allocate_developers}'''' and Plan Possum will replace the term
 ''''${allocate_developers}'''' with the pattern. We will use this
 macro further below in the example and then explain the meaning of the
 pattern.
 
 === Declaring Flags ===
 
-A TaskJuggler feature that you will probably make heavy use of is
+A Plan Possum feature that you will probably make heavy use of is
 flags. Once declared you can attach them to any property. When you
-generate reports of the TaskJuggler results, you can use the flags to
+generate reports of the Plan Possum results, you can use the flags to
 filter out unwanted properties and limit the report to exactly those
 details that you want to have included.
 
@@ -245,13 +230,13 @@ assigned values, you can use the [[purge]] attribute to clear the
 list.
 
 ''''leaves'''' requires a time interval. It is important to understand
-how TaskJuggler handles time intervals.  Internally, TaskJuggler uses
+how Plan Possum handles time intervals.  Internally, Plan Possum uses
 the number of seconds after January 1st, 1970 to store any date.  So
 all dates are actually stored with an accuracy of 1 second in UTC
 time. ''''2002-02-01'''' specifies midnight February 1st, 2002.
-Following the TaskJuggler concept of requiring as little information
+Following the Plan Possum concept of requiring as little information
 as necessary and extending the rest with sensible defaults,
-TaskJuggler adds the time 0:00:00 if nothing else has been specified.
+Plan Possum adds the time 0:00:00 if nothing else has been specified.
 So the vacation ends on midnight February 5th, 2002. Well, almost.
 Every time you specify a time interval, the end date is not included
 in the interval. So Klaus Müller's vacation ends exactly at 0:00:00 on
@@ -279,11 +264,11 @@ manual. Using the [[task|task property]], this would look as follows:
 <[example file="tutorial" tag="task1"]>
 
 Similar to resources, tasks are declared by using the task keyword
-followed by an ID and a name string. All TaskJuggler properties have
+followed by an ID and a name string. All Plan Possum properties have
 their own namespaces. This means, that it is quite OK to have a
 resource and a task with the same ID. Tasks may have optional
 attributes which can be tasks again, so tasks can be nested. In
-contrast to all other TaskJuggler properties, task IDs inherit the ID
+contrast to all other Plan Possum properties, task IDs inherit the ID
 of the enclosing task as a prefix to the ID. The full ID of the spec
 task is AcSo.spec. You need to use this absolute ID when you want to
 reference the task later on. This hierarchical name space for tasks
@@ -328,7 +313,7 @@ attributes directly instead of using the macro. Since the allocation
 of multiple resources to a task is a good place for macro
 usage, we found it a good idea to use it in this example as well.
 
-For TaskJuggler to schedule a task, it needs to know either the start
+For Plan Possum to schedule a task, it needs to know either the start
 and end criteria of a task, or one of them and a duration
 specification. The start and end criteria can either be fixed dates or
 relative dates. Relative dates are specifications of the type ''task B
@@ -373,7 +358,7 @@ priority definition.
 
 The work on the database coupling should not start before the
 specification has been finished. So we again use the [[depends]]
-attribute to let TaskJuggler know about this. As the software task
+attribute to let Plan Possum know about this. As the software task
 example above shows, the dependency is declared just once in the
 enclosing software task. All subtasks of software inherit it, so the
 database task needs no depends attribute of its own. The relative ID
@@ -387,7 +372,7 @@ One more interesting thing to note is the fact that we like the
 resource ''''dev2'''' only to work 6 hours each day on this task, so
 we use the optional attribute [[limits.resource]] to specify this.
 
-TaskJuggler can schedule your project for two different [[scenario|
+Plan Possum can schedule your project for two different [[scenario|
 scenarios]]. We have called the first scenario ''''plan'''' scenario
 and the second ''''delayed'''' scenario. Many of the reports allow you
 to put the values of both scenarios side by side to each other, so you
@@ -404,9 +389,9 @@ effort value for the ''''delayed'''' scenario can be specified.
 
 <[example file="tutorial" tag="backend"]>
 
-By default, TaskJuggler assumes that all tasks are on schedule.
+By default, Plan Possum assumes that all tasks are on schedule.
 Sometimes you want to generate reports that show how much of a task
-actually has been completed. TaskJuggler uses the current date for
+actually has been completed. Plan Possum uses the current date for
 this, unless you have specified another date using the now attribute.
 If a task is ahead of schedule or late, this can be specified using
 the [[complete]] attribute. This specifies how many percent
@@ -419,7 +404,7 @@ see from the report.
 The software testing task has been split up into an alpha and
 a beta test task. The interesting thing here is, that efforts can not
 only be specified as man-days, but also man-weeks, man-hours, etc. By
-default, TaskJuggler assumes a man-day is 8 hours, man-week is 40
+default, Plan Possum assumes a man-day is 8 hours, man-week is 40
 man-hours or 5 man-days. The conversion factor can be changed using the
 [[dailyworkinghours]] attribute.
 
@@ -453,7 +438,7 @@ a certain moment in your project plan. These moments are usually
 called milestones, since they have some level of importance for the
 progress of the project.
 
-TaskJuggler has support for milestones as well. Milestones are leaf
+Plan Possum has support for milestones as well. Milestones are leaf
 tasks that don't have a duration specification.
 
 <[example file="tutorial" tag="deliveries"]>
@@ -476,7 +461,7 @@ to indicate that this is not a continuous charge but a one-time
 charge that is credited at the begin of the task.
 
 Did you notice the line in the task done that starts with a hash? This
-line is commented out. If TaskJuggler finds a hash, it ignores the
+line is commented out. If Plan Possum finds a hash, it ignores the
 rest of the line. This way you can include comments in your project.
 The [[maxend]] attribute specifies that the task should end no
 later than the specified date. This information is not used for
@@ -485,7 +470,7 @@ task will end later than the specified date, commenting out the line
 would trigger a warning.
 
 Now the project has been completely specified. Stopping here would
-result in a valid TaskJuggler file that could be processed and
+result in a valid Plan Possum file that could be processed and
 scheduled. But no reports would be generated to visualize the results.
 
 === Visualizing the Project ===
@@ -519,7 +504,7 @@ to generate a web page in HTML format. There is no default format
 defined for reports. If the [[formats]] attribute is not specified,
 no output file will be generated for the report specification.
 
-This may seem odd at first glance since TaskJuggler syntax always
+This may seem odd at first glance since Plan Possum syntax always
 tries to use the most compact and readable syntax for the common
 case. As you will see in a minute, reports may be composed of several
 report specifications. One report specification can include the
@@ -563,7 +548,7 @@ include a column with a Gantt chart.
 By including the cost and revenue column, we are able to do a simple
 profit and loss analysis on the project. This P&L is computed from
 the accounts that we have provided above. For this to work, we need
-to tell TaskJuggler which accounts are cost accounts and which are
+to tell Plan Possum which accounts are cost accounts and which are
 revenue accounts. We have already conveniently grouped the accounts
 and the [[balance]] attribute specifies which accounts are used for
 the P&L in this report.
@@ -593,14 +578,14 @@ generators]] to include task attributes such as the start and end
 date.
 
 We have chosen to include the start and end date of each task in the
-report. By default, TaskJuggler lists dates as day, month and year.
+report. By default, Plan Possum lists dates as day, month and year.
 We like the format to be similar to the format that the project
 syntax uses, but also like to include the weekday. To change the date
 format, the [[timeformat]] attribute can be used.
 
 The project will last a few weeks. The most convenient unit to list
 efforts in is man or resource days. The [[loadunit]] attribute
-tells TaskJuggler to list the load of each task or resource in man
+tells Plan Possum to list the load of each task or resource in man
 days.  Since this will just be a number without a unit, it is
 advisable to include a small hint for the reader that these values are
 indeed man or resource days. The caption of the table is a convenient
@@ -655,9 +640,8 @@ definition.
 
 <[example file="tutorial" tag="overview"]>
 
-The generated report can be found
-[http://www.taskjuggler.org/tj3/examples/Tutorial/Overview.html
-here]. It serves as an entry page for the other reports. While it
+Open the generated Overview.html in a browser. It serves as an entry
+page for the other reports. While it
 already contains some references, a navigator bar would be handy as
 well. Fortunately, there is a block generator called 'navigator' to
 take care of this. But before we can include the navigator in the
@@ -676,6 +660,5 @@ main headline and the rest of the report.
 horizontal separation line.
 
 <[example file="tutorial" tag="overview_report2"]>
-
 
 

@@ -1,7 +1,7 @@
-== TaskJuggler Internals ==
+== Plan Possum Internals ==
 
 This chapter contains information that you don't need to know to use
-TaskJuggler. It describes internal algorithms that are provided for
+Plan Possum. It describes internal algorithms that are provided for
 the curious. 
 
 === How the Scheduler works ===
@@ -33,7 +33,7 @@ determines the smallest possible allocation period that we call a time
 slot. The duration of the slot  can be set by the user. Possible
 values are 5, 10, 15, 30 and 60 minutes. 
 
-TaskJuggler keeps a scoreboard for each time slot for each leaf
+Plan Possum keeps a scoreboard for each time slot for each leaf
 resource. Each scoreboard entry specifies whether the resource is
 unassigned, assigned to a specific task or on leave. This explains why
 the project duration and number of allocated resources determines the

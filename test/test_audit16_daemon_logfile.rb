@@ -19,6 +19,12 @@ require 'taskjuggler/apps/Tj3Daemon'
 require 'taskjuggler/apps/Tj3Client'
 
 class TestAudit16DaemonLogFile < Test::Unit::TestCase
+  def test_group_mixed_project_and_include_names_without_starting_daemon
+    files = %w[shed.plan crew.tji /projects/old.tjp crew.planinc]
+    assert_equal [[Dir.pwd, 'shed.plan', 'crew.tji'], ['/projects', 'old.tjp', 'crew.planinc']],
+                 TaskJuggler::Tj3Daemon.new.send(:sortInputFiles, files)
+  end
+
   def test_daemon_logfile_is_tj3d_not_tj3client
     app = TaskJuggler::Tj3Daemon.new
     mhi = app.instance_variable_get(:@mhi)

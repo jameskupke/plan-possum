@@ -1,5 +1,5 @@
 [NAME]
-tj3client \- send commands and data to the TaskJuggler daemon
+tj3client \- send commands and data to the Plan Possum daemon
 
 [ENVIRONMENT]
 
@@ -21,7 +21,7 @@ _global:
 [EXAMPLES]
 .TP
 Load a project:
-tj3client add yourproject.tjp
+tj3client add yourproject.plan
 .PP
 .TP
 List available reports for a project:
@@ -40,4 +40,4 @@ tj3client terminate
 [SEE ALSO]
 tj3d(1)
 
-The full TaskJuggler manual is available online at http://www.taskjuggler.org/tj3/manual/, or via the tj3man command.
+Use tj3man for the Plan Possum manual.

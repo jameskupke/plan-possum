@@ -72,7 +72,7 @@ class AppConfig
   end
 
   def AppConfig.appName
-    @@appName
+    defined?(@@appName) ? @@appName : softwareName
   end
 
   def AppConfig.authors=(authors)

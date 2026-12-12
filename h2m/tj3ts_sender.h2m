@@ -18,7 +18,7 @@ _global:
    projectId: acso
 .br
 _timesheets:
-   senderEmail: 'TaskJuggler <statussheets@taskjuggler.amd.com>'
+   senderEmail: 'Plan Possum <timesheets@example.org>'
 
 (the user should specify their own auth key and set file permissions accordingly). An alternative config file location may be specified using the -c, --config FILE option.
 
@@ -34,4 +34,4 @@ Base directory of the sheet templates, created in the working directory.
 [SEE ALSO]
 tj3ts_receiver(1)
 
-The full TaskJuggler manual is available online at http://www.taskjuggler.org/tj3/manual/, or via the tj3man command.
+Use tj3man for the Plan Possum manual.

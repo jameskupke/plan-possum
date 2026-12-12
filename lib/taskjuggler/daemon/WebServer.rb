@@ -91,7 +91,7 @@ class TaskJuggler
         unless (fullDir = AppConfig.dataDirs("data/#{dir}")[0])
           error('dir_not_found', <<"EOT"
 Cannot find the #{dir} directory. This is usually the result of an
-improper TaskJuggler installation. If you know the directory, you can use the
+improper Plan Possum installation. If you know the directory, you can use the
 TASKJUGGLER_DATA_PATH environment variable to specify the location. The
 variable should be set to the path without the /data at the end. Multiple
 directories must be separated by colons.

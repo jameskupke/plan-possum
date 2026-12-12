@@ -11,10 +11,11 @@
 #
 
 def removeTags(fileName, destDir)
-  oFile = File.open("../../../../examples/#{destDir}/#{fileName}", 'w')
+  output = File.basename(fileName, '.tjp') + '.plan'
+  oFile = File.open("../../../../examples/#{destDir}/#{output}", 'w')
   File.open(fileName, 'r') do |iFile|
     while line = iFile.gets
-      oFile.puts line unless line =~ /^# \*\*\* EXAMPLE:/
+      oFile.puts line.gsub('TaskJuggler', 'Plan Possum') unless line =~ /^# \*\*\* EXAMPLE:/
     end
   end
   oFile.close

@@ -330,9 +330,9 @@ class TaskJuggler
     def generateHTML(directory)
       html = HTMLDocument.new
       head = html.generateHead(keyword,
-                               { 'description' => 'The TaskJuggler Manual',
+                               { 'description' => "The #{AppConfig.softwareName} Manual",
                                  'keywords' =>
-                                 'taskjuggler, project, management' })
+                                 "#{AppConfig.softwareName}, project, management" })
       head << @manual.generateStyleSheet
 
       html.html << BODY.new do

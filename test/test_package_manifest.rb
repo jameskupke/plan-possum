@@ -22,7 +22,7 @@ class TestPackageManifest < Test::Unit::TestCase
   end
 
   def test_fedora_example_does_not_include_the_fedora_trademark_logo
-    report = File.join(REPOSITORY, 'examples/Fedora-20/reports.tji')
+    report = File.join(REPOSITORY, 'examples/Fedora-20/reports.planinc')
     logo = File.join(REPOSITORY, 'examples/Fedora-20/icons/fedoralogo.png')
 
     assert_not_include File.read(report), 'fedoralogo.png'
@@ -98,6 +98,8 @@ class TestPackageManifest < Test::Unit::TestCase
         assert_not_nil specification, 'gemspec should load without Git metadata'
         %w[h2m/tj3.h2m test/test_build_safety.rb test/test_changelog_tags.rb
            test/test_dependency_constraints.rb test/test_package_manifest.rb
+           examples/Shed/shed.plan examples/Shed/crew.planinc
+           examples/Fedora-20/f-20.plan examples/Fedora-20/reports.planinc
            tasks/gem.rake Gemfile.lock .builds/freebsd.yml].each do |path|
           assert_include specification.files, path
         end

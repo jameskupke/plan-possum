@@ -3,13 +3,13 @@
 === Working with multiple scenarios ===
 
 To analyze the impact that a small variation can have on a project,
-TaskJuggler supports an unlimited amount of scenarios. Each
+Plan Possum supports an unlimited amount of scenarios. Each
 additional scenario is a slight derivation of it's parent. The
 task tree structure needs to be the same for all scenarios, but most
 attributes can vary from one scenario to another. Several report
 types support comparative listing of multiple [[scenarios]].
 
-By default, TaskJuggler knows about one scenario, called
+By default, Plan Possum knows about one scenario, called
 ''''plan''''. The name of this scenario can be changed just like you
 can add more scenarios in the [[project]] section of your project
 files.
@@ -76,7 +76,7 @@ warning if your criteria are not met.
 
 === Tracking the Project ===
 
-Once the initial plan has been made and the project has started, TaskJuggler
+Once the initial plan has been made and the project has started, Plan Possum
 can be turned from a planning tool into a tracking tool. You don't have to
 change a lot to do this. After all, as the initial plan is almost always just a
 first guess, you need to continue planning your project as new details become
@@ -96,7 +96,7 @@ they are desperate for any help they can get.
 
 Of course, there are projects that are done using strict project
 management techniques that require detailed status tracking. Both
-extremes probably have their fans and TaskJuggler offers good support
+extremes probably have their fans and Plan Possum offers good support
 for both extremes as well as various techniques in between.
 
 === Recording Progress ===
@@ -105,7 +105,7 @@ As mentioned previously, your initial project plan is only a first estimate of
 how the project will progress. During the course of the project you will have
 to make changes to the plan as new information needs to be taken into account
 and you probably want to track the progress of the project in a formalized
-form. TaskJuggler will support you during this phase of the project as well,
+form. Plan Possum will support you during this phase of the project as well,
 but it needs your help. You have to provide the additional information in the
 project file. In return you get current status reports and an updated project
 plan based on the current status of the project.
@@ -122,29 +122,29 @@ the complete attribute.
    complete 50
  }
 
-This tells TaskJuggler that 50% of the task's effort has been completed by the
+This tells Plan Possum that 50% of the task's effort has been completed by the
 [[now|current date]]. Tasks that have no completion specification will
-be assumed to be on track and TaskJuggler calculates the expected
+be assumed to be on track and Plan Possum calculates the expected
 completion degree based on the current date. Completion specifications
 only need to be supplied for tasks that are either ahead of schedule
 or behind schedule. Please be aware that the completion degree does
 not affect the scheduling and resource allocation. It is only for
-reporting purposes. It also does not tell TaskJuggler which resource
+reporting purposes. It also does not tell Plan Possum which resource
 actually worked on the tasks, nor does it update the total or
 remaining effort.
 
 ==== Using bookings ====
 
-When TaskJuggler schedules your plan, it can tell you who should work
+When Plan Possum schedules your plan, it can tell you who should work
 when on what. Now, that's the plan. But reality might be different.
-To tell TaskJuggler what really happened, you can use
+To tell Plan Possum what really happened, you can use
 [[booking.task|booking statements]]. When the past is exactly
 described by providing booking statements, you can enable
 [[projection|projection mode]].
 
 Entering all the bookings for each resource and task may sound like a
 daunting task at first. If you do it manually, it certainly is.
-Fortunately, TaskJuggler can generate them for you by using either
+Fortunately, Plan Possum can generate them for you by using either
 the ''''--freeze'''' option of ''''tj3'''' or by generating a manual
 [[export|export report]]. Before we discuss this in more detail, we
 need to make sure that the plan is up-to-date.
@@ -180,7 +180,7 @@ with varying level of details.
 
 All of this creates additional overhead but is usually inevitable to
 ensure that you complete the project within the given time and budget.
-As a comprehensive project management solution, TaskJuggler provides
+As a comprehensive project management solution, Plan Possum provides
 full support for all those tracking and reporting steps. It comes with
 a powerful email and web based communication system that simplifies
 the tracking process for individual contributors as well as managers.
@@ -203,7 +203,7 @@ to roll-out such a new process.
 ==== The reporting and tracking cycle ====
 
 In this description, we assume that you are using a weekly reporting
-cycle. TaskJuggler does support arbitrary cycles, but we highly
+cycle. Plan Possum does support arbitrary cycles, but we highly
 recommend the described weekly cycle.
 
 # '''Time sheets''': Every project contributor needs to fill out a
@@ -213,17 +213,17 @@ already lists all tasks that were planned for this week to work on
 with the respective effort values and end dates. It also provides
 sections for textual status reports. The contributor needs to review
 and complete the time sheet and has to send it back via email.
-TaskJuggler validates the submission and returns an email with either
+Plan Possum validates the submission and returns an email with either
 an error message or a nicely formatted version of the time sheet.
 
 # All time sheets must be submitted by a certain deadline, e. g.
-midnight on Sunday. TaskJuggler will then compile a summary report
+midnight on Sunday. Plan Possum will then compile a summary report
 and sent it out to a list of interested parties. It will also detect
 missing time sheets and will send out a reminder to those
 contributors that have not submitted their report.
 
 # On Monday the project managers need to review the time sheets and
-update the plan accordingly. TaskJuggler can compile a list of changes
+update the plan accordingly. Plan Possum can compile a list of changes
 compared to the plan. This makes it easy to update the plan according
 to the actual progress that was made. The closer the actuals match the
 plan the less work this is. The project managers now generate
@@ -247,27 +247,27 @@ a new status for that task. This will remove all reports for sub
 tasks of that particular tasks from the dashboard.
 
 # Managers than need to send back the edited status report via email.
-Like with time sheets, TaskJuggler will check them and return either
+Like with time sheets, Plan Possum will check them and return either
 an error message or a plain text version of the dashboard report of
 the manager.
 
 In addition to the plain text versions of the time sheet summaries
-and the dashboards, TaskJuggler provides support for publishing them
+and the dashboards, Plan Possum provides support for publishing them
 as HTML pages from a web server.
 
 === Implementing the status tracking system ===
 
 ==== Prerequisites ====
 
-The .tjp and .tji files of your project plan should be managed by a
-revision control system. TaskJuggler does not require a particular
+The .plan and .planinc files of your project should be managed by a
+revision control system. Plan Possum does not require a particular
 software, but for this manual we illustrate the implementation with
 [http://subversion.apache.org Subversion]. It should be obvious how
 to do this with other software though.
 
 All communication of time sheets and status sheets is done via email.
-TaskJuggler has built-in support for sending emails. To receive
-emails and to feed them to the correct program, TaskJuggler needs
+Plan Possum has built-in support for sending emails. To receive
+emails and to feed them to the correct program, Plan Possum needs
 support from a mail transfer agent (MTA) and a mail processor. In
 this documentation we describe the setup with
 [http://www.postfix.org/ postfix] as MTA and
@@ -290,8 +290,8 @@ resource definition by using the [[email]] attribute.
  }
 
 In this manual, we assume you have a dedicated Linux machine with a
-local user called ''''taskjuggler''''. Your project files (*.tjp and
-<nowiki>*</nowiki>.tji) is under Subversion control and the
+local user called ''''taskjuggler''''. Your project files are under
+Subversion control and the
 taskjuggler user has a checked-out version in
 ''''/home/taskjuggler/projects/prj''''. You can use another user name,
 another source code management system and even another operating
@@ -299,7 +299,7 @@ system like Windows or MacOS. This is all possible, but not the scope
 of this manual.
 
 To use the tracking system, you need to setup the
-[[Software#tj3d|taskjuggler server]] to serve your project.
+[[Software#tj3d|Plan Possum server]] to serve your project.
 
 ==== The Time Sheet Template Sender ====
 
@@ -311,7 +311,7 @@ To send out the time sheets, the command ''''tj3ts_sender'''' must be
 used. It will call ''''tj3client'''' with appropriate parameters. To
 use it, you need to have a properly configured daemon running and the
 appropriate project loaded. Then you need to add the configuration
-data for ''''tj3ts_sender'''' to your TaskJuggler configuration file.
+data for ''''tj3ts_sender'''' to your Plan Possum configuration file.
 The time sheet related settings have their own top-level section:
 
  _global:
@@ -321,7 +321,7 @@ The time sheet related settings have their own top-level section:
    scmCommand: "svn commit -m %m %f"
    projectId: prj
  _timesheets:
-   senderEmail: 'TaskJuggler <timesheets@taskjuggler.your_company.com>'
+   senderEmail: 'Plan Possum <timesheets@taskjuggler.your_company.com>'
    _sender:
      hideResource: '~isleaf()'
    _summary:
@@ -342,7 +342,7 @@ placeholders are replaced by the file name and the commit message and
 passed to the command as single arguments. The command in this example
 works for Subversion.
 
-The TaskJuggler server may serve multiple projects. With the
+The Plan Possum server may serve multiple projects. With the
 ''''projectId'''' option you have to specify which project you would
 like to work with. ''''senderEmail'''' is the email address the time
 sheet infrastructure will use. Outgoing emails will have this address
@@ -389,7 +389,7 @@ receiver.
 ==== The Time Sheet Receiver ====
 
 To receive the filled-out time sheets and to process them
-automatically you need to create a special user. TaskJuggler requires
+automatically you need to create a special user. Plan Possum requires
 a number of email addresses to be setup to receive emails. We
 recommend to use the following setup. Create a special user called
 ''''taskjuggler'''' on a dedicated Linux machine. Then create the
@@ -406,7 +406,7 @@ for using procmail for delivery. If you have a resident MTA expert
 you should ask him or her for support.
 
 The next step is to configure procmail to forward the incoming emails
-to the appropriate TaskJuggler components. Create a file called
+to the appropriate Plan Possum components. Create a file called
 ''''.procmailrc'''' in the home directory of the taskjuggler user and
 put in the following content:
 
@@ -550,7 +550,7 @@ immediately.
 
 To send out the summary report, the program ''''tj3ts_summary'''' is
 used. Before you can use it, you need to add a few settings to the
-TaskJuggler configuration file.
+Plan Possum configuration file.
 
  _global:
    emailDeliveryMethod: smtp
@@ -558,7 +558,7 @@ TaskJuggler configuration file.
    authKey: topsecret
    projectId: prj
  _timesheets:
-   senderEmail: 'TaskJuggler <timesheets@taskjuggler.your_company.com>'
+   senderEmail: 'Plan Possum <timesheets@taskjuggler.your_company.com>'
    _summary:
      sheetRecipients:
        - team@your_company.com
@@ -593,15 +593,15 @@ the current project plan.
 
 * They may have started to work on new tasks that are not even in the
 project plan. The is usually a sign of project discipline and should
-be avoided. But in reality this will happen and TaskJuggler is able
+be avoided. But in reality this will happen and Plan Possum is able
 to handle it.
 
-TaskJuggler can print a summary of all the deltas between the plan
+Plan Possum can print a summary of all the deltas between the plan
 and the actual reports in the time sheets.
 
- tj3 --warn-ts-deltas YourProject.tjp TimeSheets/all.tji
+ possum --warn-ts-deltas YourProject.plan TimeSheets/all.tji
 
-In this example call ''''YourProject.tjp'''' is your main project
+In this example call ''''YourProject.plan'''' is your main project
 file and all submitted time sheets are included by
 TimeSheets/all.tji. This file and all subsequent include files are
 automatically generated and updated by ''''tj3ts_receiver''''.
@@ -629,7 +629,7 @@ the project plan.
 To check that all deltas were properly processed, re-run the check
 command.
 
- tj3 --warn-ts-deltas YourProject.tjp TimeSheets/all.tji
+ possum --warn-ts-deltas YourProject.plan TimeSheets/all.tji
 
 You may also want to remove the interval from the
 ''''TimeSheetTemplates/acceptable_intervals'''' file to prevent
@@ -640,18 +640,18 @@ further submissions of time sheets for this time period.
 To ensure that future changes won't change the past of the project,
 we need to freeze the history of the project. History in this context
 means which resource worked on what task from when to when. Since
-TaskJuggler cannot know what level of detail you want to include in
+Plan Possum cannot know what level of detail you want to include in
 the reports, this information has to be recorded with the highest
 possible accuracy. This means that we have to capture the exact start
 and end dates for every period that a resource worked on a task.
 
 Unless you use some external time tracking system to capture this
-information and export it to TaskJuggler, you probably want
-TaskJuggler to generate this data for you based on the plan
+information and export it to Plan Possum, you probably want
+Plan Possum to generate this data for you based on the plan
 information. 
 
 Before you can freeze that past part of your project, you need to
-tell TaskJuggler which scenario should be used for tracking the
+tell Plan Possum which scenario should be used for tracking the
 actual progress. See the [[trackingscenario]] documentation for more
 details on this. Before you freeze your project for the first time,
 you should make sure that the current date is still before the
@@ -666,10 +666,11 @@ remove the [[now]] attribute again. It will be automatically updated.
 To freeze your project up to a certain date, you can use the following
 command:
 
-  tj3 --freeze yourproject.tjp --freezedate YYYY-MM-DD
+  possum --freeze yourproject.plan --freezedate YYYY-MM-DD
 
-This will generate two files, ''''yourproject-header.tji'''' and
-''''yourproject-bookings.tji''''. The header files contains the date
+This generates ''''yourproject-header.planinc'''' and
+''''yourproject-bookings.planinc'''' in the current directory. A .tjp
+project keeps the .tji suffix for both files. The header contains the date
 of the freeze as a [[now]] attribute. You must [[include.project|
 include]] this file at the end of your project header section.
 
@@ -708,7 +709,7 @@ For larger projects with many contributors the flood of time sheets
 can become hard to manage. Higher level managers are usually not
 interested in all the details as long as the project executes
 according to plan. To keep the managers on each level informed with
-the proper amount and content TaskJuggler provides the concept of
+the proper amount and content Plan Possum provides the concept of
 status sheets.
 
 To use status sheets, the reporting chains must be reflected in the
@@ -750,15 +751,15 @@ created.
 
 To send out the time sheets, the command ''''tj3ts_sender'''' must be
 used. It will use the ''''tj3client'''' program to retrieve the
-necessary data from the TaskJuggler server.
+necessary data from the Plan Possum server.
 
 Before the program can be used, a new section must be added to the
-TaskJuggler configuration file.
+Plan Possum configuration file.
 
  _statussheets:
    projectId: prj
    _sender:
-     senderEmail: 'TaskJuggler <statussheets@taskjuggler.amd.com>'
+     senderEmail: 'Plan Possum <statussheets@example.org>'
      hideResource: '~(isleaf()  & manager)'
 
 If you are using status sheets for only one level of management you
@@ -790,7 +791,7 @@ This implies a submission deadline of midnight on Tuesday. The second
 level manager templates will be sent out right after this deadline
 with an end date of Thursday. That would be the deadline for the
 second-level managers. The final report can than be generated by
-TaskJuggler automatically right after that deadline.
+Plan Possum automatically right after that deadline.
 
 ==== Requesting Status Sheet Templates ====
 
@@ -823,12 +824,12 @@ aliases should be configured. For status sheets the address
 The incoming emails will then be forwarded to the
 ''''tj3ss_receiver'''' program that will process them. To use it, you
 first need to add the following settings to the ''''statussheets''''
-section of your TaskJuggler configuration file:
+section of your Plan Possum configuration file:
 
  _statussheets:
    projectId: prj
    _receiver:
-     senderEmail: 'TaskJuggler <statussheets@taskjuggler.amd.com>'
+     senderEmail: 'Plan Possum <statussheets@example.org>'
  
 This will set the sender email of outgoing emails. Every incoming
 status sheet will be checked and either an error message will be
@@ -843,4 +844,3 @@ reporting period. But if there were tasks with an elevated status,
 these will be carried forward until they were removed by providing an
 empty headline or replaced with a new report for the same task or a
 parent task.
-

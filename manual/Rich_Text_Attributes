@@ -1,6 +1,6 @@
 === Rich Text Attributes ===
 
-TaskJuggler supports Rich Text data for some STRING attributes that
+Plan Possum supports Rich Text data for some STRING attributes that
 are marked accordingly in the syntax reference. Rich Text means, that
 you can use certain markup symbols to structure the text into
 sections, include headlines, bullet lists and the like. The following
@@ -87,8 +87,8 @@ the URL will appear in the readable text as well. In the second form,
 the text after the URL will be visible but the link will be available
 if the output format supports it.
 
- [http://www.taskjuggler.org]
- [http://www.taskjuggler.org The TaskJuggler Web Site]
+ [https://planpossum.com]
+ [https://planpossum.com The Plan Possum Web Site]
 
 For local references, the second form is available as well. In this
 form, ''''.html'''' is appended to the first word in the reference to
@@ -258,5 +258,4 @@ dates as well the formatting options are taken from the report
 context. But when used e. g. in [[celltext.column]], the cell
 provides that property and the attribute and possibly even the scope
 property.
-
 

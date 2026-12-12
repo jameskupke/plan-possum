@@ -12,4 +12,4 @@ the name of your operating system.
 
 To save the diagnostic output to a file, run:
 
-  tj3 yourproject.tjp 2> error_message
+  possum yourproject.plan 2> error_message

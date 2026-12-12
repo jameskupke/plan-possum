@@ -18,7 +18,7 @@ _global:
    smtpServer: smtp.your_company.com
 .br
 _statussheets:
-   senderEmail: 'TaskJuggler <statussheets@taskjuggler.amd.com>'
+   senderEmail: 'Plan Possum <statussheets@example.org>'
 
 An alternative config file location may be specified using the -c, --config FILE option.
 
@@ -38,4 +38,4 @@ Directory created in the working directory to store the failed status sheets.
 [SEE ALSO]
 tj3ss_sender(1)
 
-The full TaskJuggler manual is available online at http://www.taskjuggler.org/tj3/manual/, or via the tj3man command.
+Use tj3man for the Plan Possum manual.

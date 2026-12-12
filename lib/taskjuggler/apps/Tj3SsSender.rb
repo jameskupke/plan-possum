@@ -40,9 +40,8 @@ class TaskJuggler
     def processArguments(argv)
       super do
         @opts.banner.prepend(<<'EOT'
-This program can be used to out status sheets templates via email. It will
-generate status sheet templates for managers of the project. The project data
-will be accesses via tj3client from a running TaskJuggler server process.
+Email status sheet templates to project managers. Uses tj3client to fetch
+project data from the Plan Possum daemon.
 
 EOT
 	)

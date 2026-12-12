@@ -31,6 +31,8 @@ class TaskJuggler
   # The FileList class stores a list of file names. Each file name is unique
   # and more information about the file is contained in FileRecord entries.
   class FileList
+    PROJECT_SUFFIXES = %w[.plan .tjp].freeze
+    INCLUDE_SUFFIXES = %w[.planinc .tji].freeze
 
     # Create a new, empty FileList.
     def initialize
@@ -45,13 +47,17 @@ class TaskJuggler
       @files[fileName] = FileRecord.new(fileName)
     end
 
-    # Return the name of the master file or nil of the master file was stdin.
+    # Return the name of the master file or nil for stdin.
     def masterFile
-      @files.each_key do |file|
-        return file if file[-4, 4] == '.tjp'
-      end
+      @files.each_key.find { |file| file.end_with?(*PROJECT_SUFFIXES) }
+    end
 
-      nil
+    def exportSuffix(projectHeader = false)
+      if masterFile&.end_with?('.plan')
+        projectHeader ? '.plan' : '.planinc'
+      else
+        projectHeader ? '.tjp' : '.tji'
+      end
     end
 
     # Return true if any of the files in the list have been modified after

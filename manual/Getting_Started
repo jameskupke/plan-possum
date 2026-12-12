@@ -2,25 +2,21 @@
 
 === Basics ===
 
-TaskJuggler uses one or more text files to describe a project. The
-main project should be placed in a file with the .tjp extension. This
-main project may include other files. Such included files must have
-file names with a ''''.tji'''' extension.
+In the development version of Plan Possum, use ''''.plan'''' for your
+main project and ''''.planinc'''' for included files. Legacy ''''.tjp''''
+projects and ''''.tji'''' includes can be mixed with the new names.
+With the published 3.8.4 gem, use ''''tj3'''' and the legacy names only.
 
-The graphical user interface from the 2.x version has not been ported
-to TaskJuggler 3.x yet. So all work with TaskJuggler needs to be done
-in your favorite text editor and in a command shell.
+In ''''examples/Shed'''' the project ''''shed.plan'''' reads the resource
+declaration with this line:
 
-The commandline version of TaskJuggler works like a compiler. You
-provide the source files, it computes the contents and creates the
-output files. Let's say you have a project file called
-''''AcSo.tjp''''. It contains the tasks of your project and their
-dependencies. To schedule the project and create report files you have
-to ask TaskJuggler to process it.
+ include "crew.planinc"
 
- tj3 AcSo.tjp
+Run the scheduler in that directory:
 
-TaskJuggler will try to schedule all tasks with the specified
+ possum shed.plan
+
+Plan Possum will try to schedule all tasks with the specified
 conditions and generate the reports that were requested with the
 [[taskreport]], [[resourcereport]] or other report properties
 in the input file. The report files will be generated in the current
@@ -31,12 +27,10 @@ If you specify file names in a project file, you need to use the
 across all operating systems. Do not use the ''''\'''' or '''':''''
 that are used on some operating systems.
 
-=== Structure of a TJP File ===
+=== Structure of a Project File ===
 
-Each TaskJuggler project consists of one or more text files. There is
-always a main project file that may [[include.properties|include]] other
-files. The main file name should have a ''''.tjp'''' suffix, the
-included files must have a ''''.tji'''' suffix.
+The main project can [[include.properties|include]] other text files.
+If you rename an included file, update its path in each include statement.
 
 Every project must start with a [[project|project header]]. The
 project header must be in the main project file. All other elements

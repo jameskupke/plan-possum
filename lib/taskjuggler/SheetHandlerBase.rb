@@ -244,9 +244,9 @@ class TaskJuggler
 
     def htmlMailBody(message)
       html = HTMLDocument.new
-      head = html.generateHead("TaskJuggler Report - #{@name}",
-                               'description' => 'TaskJuggler Report',
-                               'keywords' => 'taskjuggler, project, management')
+      head = html.generateHead("#{AppConfig.softwareName} Report - #{@name}",
+                               'description' => "#{AppConfig.softwareName} Report",
+                               'keywords' => "#{AppConfig.softwareName}, project, management")
 
       auxSrcDir = AppConfig.dataDirs('data/css')[0]
       cssFileName = (auxSrcDir ? auxSrcDir + '/tjreport.css' : '')

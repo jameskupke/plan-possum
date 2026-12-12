@@ -18,7 +18,7 @@ _global:
    smtpServer: smtp.your_company.com
 .br
 _statussheets:
-   senderEmail: 'TaskJuggler <statussheets@taskjuggler.amd.com>'
+   senderEmail: 'Plan Possum <statussheets@example.org>'
 
 (the user should specify their own auth key and set file permissions accordingly). An alternative config file location may be specified using the -c, --config FILE option.
 
@@ -35,4 +35,4 @@ Base directory of the sheet templates, created in the working directory.
 
 tj3ss_receiver(1), tj3d(1)
 
-The full TaskJuggler manual is available online at http://www.taskjuggler.org/tj3/manual/, or via the tj3man command.
+Use tj3man for the Plan Possum manual.

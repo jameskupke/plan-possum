@@ -1,5 +1,5 @@
 [NAME]
-tjd3 \- the TaskJuggler daemon
+tj3d \- the Plan Possum daemon
 
 [ENVIRONMENT]
 
@@ -30,4 +30,4 @@ The author advises: "the daemon has not received any kind of security review ...
 [SEE ALSO]
 tj3client(1)
 
-The full TaskJuggler manual is available online at http://www.taskjuggler.org/tj3/manual/, or via the tj3man command.
+Use tj3man for the Plan Possum manual.

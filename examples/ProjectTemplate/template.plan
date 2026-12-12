@@ -1,6 +1,6 @@
 /*
  * This file contains a project skeleton. It is part of the
- * TaskJuggler project management tool. You can use this as a basis to
+ * Plan Possum project management tool. You can use this as a basis to
  * start your own project file.
  */
 project your_project_id "Your Project Title"  2011-11-11-0:00--0500 +4m {
@@ -122,7 +122,7 @@ task project "Project" {
 }
 
 # Now the project has been specified completely. Stopping here would
-# result in a valid TaskJuggler file that could be processed and
+# result in a valid Plan Possum file that could be processed and
 # scheduled. Here reports will be generated to visualize the
 # results.
 
@@ -151,7 +151,7 @@ macro TaskTip [
 
 textreport frame "" {
   header -8<-
-    == TaskJuggler Project Template ==
+    == Plan Possum Project Template ==
     <[navigator id="navbar"]>
   ->8-
   footer "----"

@@ -42,25 +42,16 @@ class TaskJuggler
 
     def generateWelcomePage()
       text = <<"EOT"
-== Welcome to TaskJuggler ==
+== Welcome to #{AppConfig.softwareName} ==
 ----
 
-This is the welcome page of your TaskJuggler built-in web server.
-To access your loaded TaskJuggler projects, click [/taskjuggler here].
+[/taskjuggler View loaded projects and reports]
 
 If you are seeing this page instead of the site you expected, please contact
 the administrator of the site involved. Try sending mail to
 <webmaster@domain>.
 
-Although this site is running the TaskJuggler software it almost certainly has
-no other connection to the TaskJuggler project, so please do not send mail
-about this site or its contents to the TaskJuggler authors. If you do, your
-message will be ignored.
-
-You can use the following links to learn more about TaskJuggler:
-
-* [#{AppConfig.contact} The TaskJuggler web site]
-* [#{AppConfig.contact+ "/tj3/manual/index.html"} User Manual]
+* [#{AppConfig.contact} #{AppConfig.softwareName} website]
 
 ----
 #{AppConfig.softwareName} v#{AppConfig.version}
@@ -72,7 +63,7 @@ EOT
       rti = rt.generateIntermediateFormat
       rti.sectionNumbers = false
       page = HTMLDocument.new
-      page.generateHead("Welcome to TaskJuggler")
+      page.generateHead("Welcome to #{AppConfig.softwareName}")
       page.html << rti.to_html
       @res['content-type'] = 'text/html'
       @res.body = page.to_s

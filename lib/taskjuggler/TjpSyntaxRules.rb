@@ -480,7 +480,8 @@ EOT
       @val[1]
     })
     doc('balance', <<'EOT'
-During report generation, TaskJuggler can consider some accounts to be revenue accounts, while other can be considered cost accounts. By using the balance attribute, two top-level accounts can be designated for a profit-loss-analysis. This analysis includes all sub accounts of these two top-level accounts.
+For profit and loss reports, designate two top-level accounts for revenue
+and costs. The analysis includes all their subaccounts.
 
 To clear a previously set balance, just use a ''''-''''.
 EOT
@@ -556,7 +557,7 @@ EOT
       @booking.sloppy = @val[1]
     })
     doc('sloppy.booking', <<'EOT'
-Controls how strict TaskJuggler checks booking intervals for conflicts with
+Controls how strictly Plan Possum checks booking intervals for conflicts with
 working periods and leaves. This attribute only affects the check for
 conflicts. No assignments will be made unless the [[overtime.booking|
 overtime]] attribute is set accordingly.
@@ -954,13 +955,13 @@ are set to 0.  ''''TIMEZONE'''' must be an offset to GMT or UTC, specified as
 ''''+HHMM'''' or ''''-HHMM''''. Dates must always be aligned with the
 [[timingresolution]].
 
-TaskJuggler also supports simple date calculations. You can add or subtract a
+Plan Possum also supports simple date calculations. You can add or subtract a
 given interval from a fixed date.
 
  %{2009-11-01 + 8m}
 
 This will result in an actual date of around 2010-07-01. Keep in mind that due
-to the varying lengths of months TaskJuggler cannot add exactly 8 calendar
+to the varying lengths of months Plan Possum cannot add exactly 8 calendar
 months. The date calculation functionality makes most sense when used with
 macros.
 
@@ -968,7 +969,7 @@ macros.
 
 This results in a date 2 weeks earlier than the current (or specified) date.
 See [[duration]] for a complete list of supported time intervals. Don't forget
-to put at least one space character after the date to prevent TaskJuggler from
+to put at least one space character after the date to prevent the parser from
 interpreting the interval as an hour.
 
 Date attributes may be invalid in some cases. This needs special care in
@@ -1063,11 +1064,11 @@ EOT
       @property = @property.parent
     })
     doc('export', <<'EOT'
-The export report looks like a regular TaskJuggler file with the provided
-input data complemented by the results of the scheduling process. The content
-of the report can be controlled with the [[definitions]] attribute. In case
-the file contains the project header, a ''''.tjp'''' extension is added to the
-file name. Otherwise, a ''''.tji'''' extension is used.
+An export combines the input data with the scheduling results. Use
+[[definitions]] to select the content. For a ''''.plan'''' project, exports
+with the project header use ''''.plan'''' and those without it use
+''''.planinc''''. A ''''.tjp'''' project keeps ''''.tjp'''' and ''''.tji''''
+respectively, regardless of the included files.
 
 The [[resourceattributes]] and [[taskattributes]] attributes provide even more
 control over the content of the file.
@@ -1089,11 +1090,9 @@ EOT
       @property.set('definitions', @val[1])
     })
     doc('definitions', <<"EOT"
-This attribute controls what definitions will be contained in the report. If
-the list includes ''project'', the generated file will have a ''''.tjp''''
-extension. Otherwise it will have a ''''.tji'''' extension.
-
-By default, the report contains everything and the generated files have a ''''.tjp'''' extension.
+By default, [[export]] includes all definitions. Include ''project'' to
+generate a project file (.plan or .tjp). Omit it to generate an include
+file (.planinc or .tji) from the same family as the main project file.
 EOT
        )
     allOrNothingListRule('exportDefinitions',
@@ -1109,7 +1108,8 @@ EOT
     level(:beta)
     doc('formats.export', <<'EOT'
 This attribute defines for which output formats the export report should be
-generated. By default, the TJP format will be used.
+generated. The default format keyword is ''tjp'' for both .plan and .tjp
+projects. The main project file determines the output extension.
 EOT
        )
 
@@ -1204,7 +1204,7 @@ EOT
     pattern(%w( _tjp ), lambda {
       :tjp
     })
-    descr('Export of the scheduled project in TJP syntax.')
+    descr('Export the scheduled project in Plan Possum project syntax.')
 
     pattern(%w( _mspxml ), lambda {
       :mspxml
@@ -1213,13 +1213,13 @@ EOT
 Export of the scheduled project in Microsoft Project XML format. This will
 export the data of the fully scheduled project. The exported data include the
 tasks, resources and the assignments of resources to tasks. This is only a
-small subset of the data that TaskJuggler can manage. This export is intended
+small subset of the data that Plan Possum can manage. This export is intended
 to share resource assignment data with other teams using Microsoft Project.
-TaskJuggler manages assignments with a larger accuracy than the Microsoft
+Plan Possum manages assignments with a larger accuracy than the Microsoft
 Project XML format can represent. This will inevitably lead to some rounding
 errors and different interpretation of the data. The numbers you will see in
 Microsoft Project are not necessarily an exact match of the numbers you see in
-TaskJuggler. The XML file format requires the sequence of the tasks in the
+Plan Possum. The XML file format requires the sequence of the tasks in the
 file to follow the work breakdown structure. Hence all user provided sorting
 directions will be ignored for this format.
 EOT
@@ -1264,8 +1264,7 @@ EOT
       end
     })
     arg(2, 'file name', <<'EOT'
-The name of the report file to generate. It must end with a .tjp or .tji
-extension, or use . to use the standard output channel.
+Give the base name without an extension, or use . for standard output.
 EOT
        )
   end
@@ -1491,7 +1490,7 @@ Operands must be previously declared flags or another logical expression.
 When you combine logical operations to a more complex expression, the
 operators are evaluated from left to right. '''a | b & c''' is identical to
 '''(a | b) & c'''. It's highly recommended that you always use brackets to
-control the evaluation sequence. Currently, TaskJuggler does not support the
+control the evaluation sequence. Currently, Plan Possum does not support the
 concept of operator precedence or right-left associativity. This may change in
 the future.
 EOT
@@ -1976,16 +1975,15 @@ EOT
 
   def rule_includeFileName
     pattern(%w( $STRING ), lambda {
-      unless @val[0][-4, 4] == '.tji'
-        error('bad_include_suffix', "Included files must have a '.tji'" +
-                                    "extension: '#{@val[0]}'",
+      unless @val[0].end_with?(*FileList::INCLUDE_SUFFIXES)
+        error('bad_include_suffix', "Included files must end with .planinc or .tji: '#{@val[0]}'",
               @sourceFileInfo[0])
       end
       pushFileStack
       @val[0]
     })
     arg(0, 'filename', <<'EOT'
-Name of the file to include. This must have a ''''.tji'''' extension. The name
+Name of the file to include. Use ''''.planinc'''' or ''''.tji''''. The name
 may have an absolute or relative path. You need to use ''''/'''' characters to
 separate directories.
 EOT
@@ -2682,7 +2680,7 @@ attributes (specified as scenario.attribute) or another logical expression.
 When you combine logical operations to a more complex expression, the
 operators are evaluated from left to right. ''''a | b & c'''' is identical to
 ''''(a | b) & c''''. It's highly recommended that you always use brackets to
-control the evaluation sequence. Currently, TaskJuggler does not support the
+control the evaluation sequence. Currently, Plan Possum does not support the
 concept of operator precedence or right-left associativity. This may change in
 the future.
 
@@ -3258,7 +3256,7 @@ EOT
     })
     level(:beta)
     doc('alertlevels', <<'EOT'
-By default TaskJuggler supports the pre-defined alert levels: green, yellow
+By default Plan Possum supports the pre-defined alert levels: green, yellow
 and red. This attribute can be used to replace them with your own set of alert
 levels. You can define any number of levels, but you need to define at least
 two and they must be specified in ascending order from the least severity to
@@ -3323,9 +3321,7 @@ EOT
         'today', @val[1].to_s(@project['timeFormat']), @sourceFileInfo[0]))
     })
     doc('now', <<'EOT'
-Specify the date that TaskJuggler uses for calculation as current
-date. If no value is specified, the current value of the system
-clock is used.
+Set the current date for calculations. By default the system clock is used.
 EOT
        )
     arg(1, 'date', 'Alternative date to be used as current date for all ' +
@@ -3339,9 +3335,8 @@ EOT
         'today', @val[1].to_s(@project['timeFormat']), @sourceFileInfo[0]))
     })
     doc('markdate', <<'EOT'
-Specify the reference date that TaskJuggler uses as date that can be specified
-and set by the user. It can be used as additional point in time to help with
-tracking tasks. If no value is specified, the current value of the system clock is used.
+Set an additional reference date for tracking tasks. By default the system
+clock is used.
 EOT
        )
     arg(1, 'date', 'Alternative date to be used as custom date specified by the user')
@@ -3424,7 +3419,7 @@ EOT
 Sets the minimum timing resolution. The smaller the value, the longer the
 scheduling process lasts and the more memory the application needs. The
 default and maximum value is 1 hour. The smallest value is 5 min.
-This value is a pretty fundamental setting of TaskJuggler. It has a severe
+This value is a fundamental scheduling setting. It has a severe
 impact on memory usage and scheduling performance. You should set this value
 to the minimum required resolution. Make sure that all values that you specify
 are aligned with the resolution.
@@ -5052,7 +5047,7 @@ scheduling. It can only be used for documentation purposes.
 You must only specify direct managers here. Do not list higher level managers
 here. If necessary, use the [[purge]] attribute to clear
 inherited managers. For most use cases, there should be only one manager. But
-TaskJuggler is not limited to just one manager. Dotted reporting lines can be
+Plan Possum is not limited to just one manager. Dotted reporting lines can be
 captured as well as long as the managers are not reporting to each other.
 EOT
        )
@@ -5193,7 +5188,7 @@ unless the user has specified a different value for this attribute.
 By default, the scheduler assigns resources to tasks beginning with the project
 start date. If the scenario is switched to projection mode, no assignments
 will be made prior to the current date or the date specified by [[now]]. In
-this case, TaskJuggler assumes, that all assignments prior to the
+this case, Plan Possum assumes that all assignments prior to the
 current date have been provided by [[booking.task]] statements.
 EOT
        )
@@ -5449,7 +5444,7 @@ Sets the time zone of the shift. The working hours of the shift are assumed to
 be within the specified time zone. The time zone does not effect the vaction
 interval. The latter is assumed to be within the project time zone.
 
-TaskJuggler stores all dates internally as UTC. Since all events must align
+Plan Possum stores all dates internally as UTC. Since all events must align
 with the [[timingresolution|timing resolution]] for time zones you may have to
 change the timing resolution appropriately. The time zone difference compared
 to UTC must be a multiple of the used timing resolution.
@@ -6542,7 +6537,7 @@ EOT
 Specifies how much effort of the task has already been completed. This can
 only be used for [[effort]] based tasks and only if the task is scheduled in
 [[schedulingmode|projection mode]]. No [[booking.task|bookings]] must be
-specified for the scenario.  TaskJuggler is unable to create exact bookings
+specified for the scenario. Plan Possum cannot create exact bookings
 for the time period before the current date. All effort values prior to the
 current date will be reported as zero.
 
@@ -6560,7 +6555,7 @@ EOT
 Specifies how much effort of the task is still not completed. This can
 only be used for [[effort]] based tasks and only if the task is scheduled in
 [[schedulingmode|projection mode]]. No [[booking.task|bookings]] must be
-specified for the scenario.  TaskJuggler is unable to create exact bookings
+specified for the scenario. Plan Possum cannot create exact bookings
 for the time period before the current date. All effort values prior to the
 current date will be reported as zero.
 
@@ -7147,9 +7142,9 @@ of time. The status is assumed to be for the end of this time period. There
 must be a separate time sheet record for each resource per period. Different
 resources can use different reporting periods and reports for the same
 resource may have different reporting periods as long as they don't overlap.
-For the time after the last time sheet, TaskJuggler will project the result
+For the time after the last time sheet, Plan Possum will project the result
 based on the plan data. For periods without a time sheet record prior to the
-last record for this resource, TaskJuggler assumes that no work has been done.
+last record for this resource, Plan Possum assumes that no work has been done.
 The work is booked for the scenario specified by [[trackingscenario]].
 
 The intended use for time sheets is to have all resources report a time sheet
@@ -7162,7 +7157,7 @@ converted into [[booking.task|booking]] statements internally. These bookings
 can then be [[export|exported]] into a file which can then be added to the
 project again. This way, you can use time sheets to incrementally record
 progress of your project. There is a possibility that time sheets conflict
-with other data in the plan. In case TaskJuggler cannot automatically resolve
+with other data in the plan. In case Plan Possum cannot automatically resolve
 them, these conflicts have to be manually resolved by either changing the plan
 or the time sheet.
 
@@ -7264,7 +7259,7 @@ EOT
       @property = nil
     })
     doc('timesheetreport', <<'EOT'
-For projects that flow mostly according to plan, TaskJuggler already knows
+For projects that flow mostly according to plan, Plan Possum already knows
 much of the information that should be contained in the time sheets. With this
 property, you can generate a report that contains drafts of the time sheets
 for one or more resources. The time sheet drafts will be for the
@@ -7309,7 +7304,7 @@ EOT
       @property = @property.parent
     })
     doc('tracereport', <<'EOT'
-The trace report works noticeably different than all other TaskJuggler
+The trace report works differently from all other Plan Possum
 reports. It uses a CSV file to track the values of the selected attributes.
 Each time ''''tj3'''' is run with the ''''--add-trace'''' option, a new set of
 values is appended to the CSV file. The first column of the CSV file holds the
@@ -7594,7 +7589,7 @@ EOT
 The amount of time that the resource has spent with the task during the
 reported period. This value is ignored when there are
 [[booking.task|bookings]] for the resource overlapping with the time sheet
-period. If there are no bookings, TaskJuggler will try to convert the work
+period. If there are no bookings, Plan Possum will try to convert the work
 specification into bookings internally before the actual scheduling is
 started.
 

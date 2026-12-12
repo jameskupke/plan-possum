@@ -1,5 +1,5 @@
 [NAME]
-tj3webd \- TaskJuggler reports web server
+tj3webd \- Plan Possum reports web server
 
 [ENVIRONMENT]
 
@@ -21,4 +21,4 @@ _global:
 [SEE ALSO]
 tj3d(1)
 
-The full TaskJuggler manual is available online at http://www.taskjuggler.org/tj3/manual/, or via the tj3man command.
+Use tj3man for the Plan Possum manual.

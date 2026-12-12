@@ -1,14 +1,14 @@
-== The TaskJuggler Syntax ==
+== The Plan Possum Syntax ==
 
 === Understanding the Syntax Reference ===
 
-This manual provides a comprehensive reference of the TaskJuggler
+This manual provides a comprehensive reference of the Plan Possum
 syntax. It is automatically generated from the same data that the
 parser uses to read your project files. This ensures that the
 software and the manual always match.
 
 The syntax reference is organized based on the keywords of the
-TaskJuggler syntax. There is an entry for every keyword. In some
+Plan Possum syntax. There is an entry for every keyword. In some
 cases, a keyword can appear in different contexts with potentially
 different meanings. In this case, the context is provided in brackets
 after the keyword for at least one of them. That way, every keyword
@@ -52,7 +52,7 @@ meaning is described in the following sections.
 
 An absolute identifier is composed of identifiers that are
 concatenated by dots, e. g. ''''foo.bar''''. It is used to reference
-a TaskJuggler property that lives in a hierarchical name space.
+a Plan Possum property that lives in a hierarchical name space.
 Accounts, Tasks, Reports are examples for such hierarchical name
 spaces. To reference the sub-task ''''bar'''' of task ''''foo'''' the
 absolute ID ''''foo.bar'''' is used.
@@ -111,7 +111,7 @@ exact same combination of tabs and spaces.
 
 === Predefined Macros ===
 
-TaskJuggler supports a few predefined macros. These are available
+Plan Possum supports a few predefined macros. These are available
 after the project header. Their values correspond to the values
 provided in the project header.
 
@@ -130,4 +130,3 @@ the [[timeformat]] setting of the current context.
 By using the $(VAR) syntax, you can insert the value of the
 environment variable name VAR. The name of the variable must consist
 only of uppercase ASCII letters, underscores or decimal digits.
-

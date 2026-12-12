@@ -228,10 +228,11 @@ class TaskJuggler
 
       # Derive the file names for the header and bookings file from the base
       # name of the master file.
-      masterFileBase = Dir.pwd + '/' + File.basename(masterFile, '.tjp')
-      headerFile = masterFileBase + '-header.tji'
+      masterFileBase = File.join(Dir.pwd, File.basename(masterFile, '.*'))
+      suffix = @project.inputFiles.exportSuffix
+      headerFile = masterFileBase + '-header' + suffix
       bookingsFileBase = masterFileBase + '-bookings'
-      bookingsFile = bookingsFileBase + '.tji'
+      bookingsFile = bookingsFileBase + suffix
 
       if !File.exist?(bookingsFile) || !File.exist?(headerFile)
         info('incl_freeze_files',

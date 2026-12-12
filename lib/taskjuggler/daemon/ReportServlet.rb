@@ -70,7 +70,7 @@ class TaskJuggler
         broker = DaemonConnector.new(@authKey, @host, @port, @uriFile)
       rescue
         error('cannot_connect_broker',
-              "Cannot connect to the TaskJuggler daemon: #{$!}\n" +
+              "Cannot connect to the Plan Possum daemon: #{$!}\n" +
               "Please make sure you have tj3d running and listening " +
               "on port #{@port} or URI file '#{@uriFile}'.")
       end
@@ -176,7 +176,7 @@ class TaskJuggler
 
       # Unary +: the literal is frozen under frozen_string_literal but gets
       # appended to below.
-      text = +"== Welcome to the TaskJuggler Project Server ==\n----\n"
+      text = +"== Welcome to the #{AppConfig.softwareName} Project Server ==\n----\n"
       projects.each do |id|
         if id == projectId
           # Show the list of reports for this project.
@@ -203,7 +203,7 @@ class TaskJuggler
       rti = rt.generateIntermediateFormat
       rti.sectionNumbers = false
       page = HTMLDocument.new
-      page.generateHead("The TaskJuggler Project Server")
+      page.generateHead("The #{AppConfig.softwareName} Project Server")
       page.html << rti.to_html
       @res['content-type'] = 'text/html'
       @res.body = page.to_s

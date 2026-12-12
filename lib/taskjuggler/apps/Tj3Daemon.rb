@@ -14,6 +14,7 @@
 
 require 'drb'
 require 'taskjuggler/Tj3AppBase'
+require 'taskjuggler/FileList'
 require 'taskjuggler/MessageHandler'
 require 'taskjuggler/daemon/ProjectBroker'
 
@@ -26,7 +27,7 @@ class TaskJuggler
 
     def initialize
       super
-      @mandatoryArgs = '[<tjp file> [<tji file> ...] ...]'
+      @mandatoryArgs = '[<project> [<include> ...] ...]'
 
       @mhi = MessageHandlerInstance.instance
       # App name is fixed for this program; do not read the mutable global
@@ -46,9 +47,9 @@ class TaskJuggler
     def processArguments(argv)
       super do
         @opts.banner.prepend(<<'EOT'
-The TaskJuggler daemon can be used to quickly generate reports for a number
-of scheduled projects that are resident in memory. Once the daemon has been
-started tj3client can be used to control it.
+The Plan Possum daemon keeps scheduled projects in memory for quick reporting.
+List each .plan or .tjp project before its .planinc or .tji includes.
+Use possum client or tj3client to control the daemon.
 
 EOT
 	)
@@ -147,15 +148,12 @@ EOT
 
     private
 
-    # Sort the provided input files into groups of projects. Each *.tjp file
-    # starts a new project. A *.tjp file may be followed by any number of
-    # *.tji files. The result is an Array of projects. Each consists of an
-    # Array like this: [ <working directory>, <tjp file> (, <tji file> ...) ].
+    # Group files as [ working directory, master, optional includes ... ].
     def sortInputFiles(files)
       projects = []
       project = nil
       files.each do |file|
-        if file[-4..-1] == '.tjp'
+        if file.end_with?(*FileList::PROJECT_SUFFIXES)
           # The project master file determines the working directory. If it's
           # an absolute file name, that directory will become the working
           # directory. If it's a relative file name, the current working
@@ -171,17 +169,15 @@ EOT
           end
           project = [ workingDir, fileName ]
           projects << project
-        elsif file[-4..-1] == '.tji'
-          # .tji files are optional. But if they are specified, they must
-          # always follow the master file in the list.
+        elsif file.end_with?(*FileList::INCLUDE_SUFFIXES)
           if project.nil?
             error('tj3d_tji_before_tjp',
-                  "You must specify a '.tjp' file before the '.tji' files")
+                  'Specify a .plan or .tjp project before .planinc or .tji includes')
           end
           project << file
         else
           error('tj3d_no_file_Ext',
-                "Project files must have a '.tjp' or '.tji' extension")
+                'Expected a .plan or .tjp project or a .planinc or .tji include')
         end
       end
 

@@ -1,8 +1,9 @@
 == Installation ==
 
 Plan Possum is a command-line scheduler. The gem is called ''''plan-possum'''';
-the scheduler command is ''''possum''''. The 3.8.4 release uses ''''tj3''''.
-The original commands continue to work with newer versions.
+the development version uses ''''possum'''' with .plan and .planinc files.
+The published 3.8.4 release requires ''''tj3'''' with .tjp and .tji files.
+The original commands and filenames continue to work in development.
 
 === Requirements ===
 
@@ -43,11 +44,12 @@ Open ''''docs/index.html''''. The [[Tutorial]] walks through a larger project.
 
 Install Git and Bundler, then run:
 
-  git clone https://git.sr.ht/~jameskupke/plan-possum
+  git clone -b development https://git.sr.ht/~jameskupke/plan-possum
   cd plan-possum
   bundle install
   bundle exec bin/possum --version
   bundle exec bin/possum man task
+  bundle exec bin/possum examples/Shed/shed.plan
   bundle exec rake test
 
 To build a local gem with the generated manual, Vim syntax and man pages,
@@ -61,10 +63,7 @@ publish them. Do not use a release task to test a build; it may publish artifact
 
 === Installing the Vim Support ===
 
-TaskJuggler can be used with any text editor that supports UTF-8 text
-file editing. If you don't have a preference yet, we recommend to try
-the [http://www.vim.org Vim] text editor. It's a very powerful editor
-and it has been customized for better integration with TaskJuggler.
+Plan Possum works with any UTF-8 text editor, including [https://www.vim.org Vim].
 This section describes how to activate and use the Vim integration.
 Vim is provided by pretty much any Linux distribution and also works
 well on MacOX and Windows. See the web page for how to install it if
@@ -91,14 +90,14 @@ Now we have to make sure Vim detects the file. Edit the
 ''''.vim/filetype.vim'''' file to contain the following section.
 
  augroup filetypedetect
- au BufNewFile,BufRead *.tjp,*.tji               setf tjp
+ au BufNewFile,BufRead *.plan,*.planinc,*.tjp,*.tji setf tjp
  augroup END
 
 And edit the ''''.vim/syntax.vim'''' file to contain the following line.
 
  au! Syntax tjp          so ~/.vim/syntax/tjp.vim
 
-When you now open a ''''.tjp'''' or ''''.tji'''' file in Vim, you
+When you open a project or include file in Vim, you
 should have the following features available:
 
 * Syntax highlighting. TJP keywords should be colored in different colors.
@@ -116,9 +115,9 @@ should have the following features available:
   Vim can tell you the full hierarchical ID of a property. Just move
   the cursor to the first line of the property definition and press
   ''''Ctrl-]''''.
-* Run tj3 from within vim. Just type '''':make your_project.tjp'''' to
+* Run tj3 from within vim. Just type '''':make your_project.plan'''' to
   start the scheduling process. In case of errors or warnings, you
   will be able to navigate the errors with '''':cn'''' and
   '''':cp''''.
-* Move the cursor over any TaskJuggler syntax keyword and press
+* Move the cursor over any project keyword and press
   ''''shift-k'''' to get the manual page for this keyword.

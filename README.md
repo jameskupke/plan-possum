@@ -2,6 +2,7 @@
 
 [Plan Possum](https://planpossum.com) is a command-line project scheduler.
 Write tasks, dependencies and people's availability in a plain-text file.
+Use `.plan` for new projects on `development` or `.tjp` with the 3.8.4 gem.
 Plan Possum calculates dates and produces Gantt charts, HTML reports
 or CSV tables. Keep the file in version control to review changes to the plan.
 
@@ -20,7 +21,7 @@ installs `tj3`. If you need both, use separate Ruby environments
 rather than overwriting the existing executables. Keep your `.taskjugglerrc`
 or `taskjuggler.rc` configuration.
 
-## Schedule your first project
+## Schedule your first project with the published gem
 
 Save this as `shed.tjp` in a new directory:
 
@@ -58,21 +59,36 @@ project, not an official TaskJuggler release.
 
 ## Development and support
 
-    git clone https://git.sr.ht/~jameskupke/plan-possum
+    git clone -b development https://git.sr.ht/~jameskupke/plan-possum
     cd plan-possum
     bundle install
     bundle exec rake test
     bundle exec bin/possum --version
     bundle exec bin/possum man task
 
-To schedule the example above from source, save `shed.tjp` in the checkout
-and run `bundle exec bin/possum shed.tjp`.
+Run the bundled example from the checkout:
 
-The new command runs the same tools with the same flags. No project or
-configuration changes are needed. The original commands remain available:
+    bundle exec bin/possum examples/Shed/shed.plan
+
+A project can be one `.plan` file. In this example, `include "crew.planinc"`
+reads the crew definition from a second file. Existing `.tjp` projects and
+`.tji` includes still work, in any combination with the new names. If you
+rename an include, update the path wherever it is referenced.
+
+The main file determines the names of exports and `--freeze` files.
+A `.plan` project exports `.plan` files with a project header and `.planinc`
+files without one. A `.tjp` project keeps `.tjp` and `.tji`. Time and status
+sheets still use `.tji`.
+
+For Ruby integrations, `require 'plan-possum'` and use `PlanPossum.new`.
+The existing `require 'taskjuggler/TaskJuggler'` and `TaskJuggler.new` refer
+to the same class.
+
+The new command runs the same tools with the same flags. The original
+commands remain available:
 
     New command           Compatible command
-    possum project.tjp    tj3 project.tjp
+    possum shed.plan      tj3 shed.plan
     possum man task       tj3man task
     possum client         tj3client
     possum daemon         tj3d

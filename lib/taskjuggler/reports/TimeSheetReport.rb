@@ -80,7 +80,7 @@ class TaskJuggler
 # is also optional has no length limitation. You can use simple
 # markup in this section.  It is recommended that you provide at
 # least a summary or a details section.
-# See http://www.taskjuggler.org/tj3/manual/timesheet.html for details.
+# Run 'possum man timesheet' for details.
 #
 # --------8<--------8<--------
 EOT

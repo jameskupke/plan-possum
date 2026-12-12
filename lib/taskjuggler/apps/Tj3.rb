@@ -25,6 +25,7 @@ class TaskJuggler
     def initialize
       super
 
+      @mandatoryArgs = '<project> [<include> ...]'
       # tj3 just requires Ruby 1.8.7. All other apps need 1.9.2.
       @mininumRubyVersion = '1.8.7'
       # By default, we're only using 1 CPU core.
@@ -70,8 +71,9 @@ class TaskJuggler
     def processArguments(argv)
       super do
         @opts.banner.prepend(<<'EOT'
-This is the main application. It reads in your project files, schedules the
-project and generates the reports.
+Plan Possum schedules a project and generates its reports. Use .plan for
+the project and .planinc for includes. Legacy .tjp and .tji files can be mixed
+with the new names.
 
 EOT
 	)
@@ -84,10 +86,8 @@ EOT
           TaskJuggler::Log.segments = arg
         end
         @opts.on('--freeze',
-                 format('Generate or update the booking file for ' +
-                        'the project. The file will have the same ' +
-                        'base name as the project file but has a ' +
-                        '-bookings.tji extension.')) do
+                 format('Write -header.planinc and -bookings.planinc ' +
+                        'in the current directory (.tji for .tjp projects).')) do
           @freeze = true
         end
         @opts.on('--freezedate <date>', String,
@@ -171,7 +171,7 @@ EOT
     def appMain(files)
       if files.empty?
         error('tj3_tjp_file_missing',
-              'You must provide at least one .tjp file')
+              'You must provide a .plan or .tjp project file')
       end
       if @outputDir && !File.directory?(@outputDir)
         error('tj3_outdir_missing',

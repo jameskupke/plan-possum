@@ -82,7 +82,7 @@ EOT
           raise TjRuntimeError, $!
         end
         error('tjc_srv_not_responding',
-              "TaskJuggler server (tj3d) on URI '#{uri}' is not " +
+              "Plan Possum server (tj3d) on URI '#{uri}' is not " +
               "responding:\n#{$!}")
       end
 
