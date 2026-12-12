@@ -28,7 +28,8 @@ end
 GEM_SPEC = Gem::Specification.new { |s|
   s.name = 'plan-possum'
   s.version = PROJECT_VERSION
-  s.homepage = 'https://git.sr.ht/~jameskupke/plan-possum'
+  s.homepage = 'https://planpossum.com'
+  s.metadata = { 'source_code_uri' => 'https://git.sr.ht/~jameskupke/plan-possum' }
   s.author = 'James Kupke'
   s.email = 'git@jameskupke.com'
   s.summary = 'A Project Management Software'
