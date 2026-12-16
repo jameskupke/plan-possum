@@ -309,12 +309,11 @@ EOT
     })
     doc('select', <<'EOT'
 The select function controls which resource is picked from an allocation and
-it's alternatives. The selection is re-evaluated each time the resource used
-in the previous time slot becomes unavailable.
-
-Even for non-persistent allocations a change in the resource selection only
-happens if the resource used in the previous (or next for ASAP tasks) time
-slot has become unavailable.
+it's alternatives. The selection is re-evaluated for every time slot unless
+the allocation is marked as [[persistent]]. With ''minloaded'' equally loaded
+alternatives are therefore used alternately from slot to slot, even while all
+of them stay available. Use ''persistent'' when one resource should keep the
+whole task.
 EOT
        )
 
@@ -324,9 +323,10 @@ EOT
     doc('persistent', <<'EOT'
 Specifies that once a resource is picked from the list of alternatives, this
 resource is used for the whole task. This is useful when several alternative
-resources have been specified. Normally the selected resource can change after
-each break. A break is an interval of at least one timeslot where no resources
-were available.
+resources have been specified. Without ''persistent'' the selected resource is
+re-evaluated every time slot and can change from slot to slot, not only after a
+break. A break is an interval of at least one timeslot where no resources were
+available.
 EOT
        )
 
@@ -404,7 +404,12 @@ EOT
     descr('Pick the available resource that has been used the most so far.')
 
     singlePattern('_minloaded')
-    descr('Pick the available resource that has been used the least so far.')
+    descr(<<'EOT'
+Pick the available resource that has been used the least so far. The choice is
+re-evaluated for every time slot, so equally loaded alternatives alternate. Add
+''persistent'' to keep one resource for the whole task.
+EOT
+         )
 
     singlePattern('_minallocated')
     descr(<<'EOT'
