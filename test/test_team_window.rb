@@ -8,6 +8,7 @@ $:.unshift File.join(File.dirname(__FILE__), '..', 'lib') if __FILE__ == $0
 
 require 'test/unit'
 require 'tmpdir'
+require 'timeout'
 
 require 'taskjuggler/Tj3Config'
 require 'taskjuggler/TaskJuggler'
@@ -93,6 +94,77 @@ class TestTeamWindow < Test::Unit::TestCase
       assert_equal(false, result['feasible'])
       assert_equal([], result['windows'])
       assert_not_nil(result['reason'])
+    end
+  end
+
+  def test_zero_duration_and_empty_sequence_terminate
+    resources = <<~EOT
+      resource a "A"
+    EOT
+    schedule(resources) do |project|
+      Timeout.timeout(5) do
+        zero = TaskJuggler::TeamWindow.find(
+          project, [ project.resource('a') ], '2026-01-05', '2026-01-09', 0)
+        assert_equal(false, zero['feasible'])
+        empty = TaskJuggler::TeamWindow.find(
+          project, [], '2026-01-05', '2026-01-09', 8, sequence: [])
+        assert_equal(false, empty['feasible'])
+      end
+    end
+  end
+
+  def test_time_input
+    resources = <<~EOT
+      resource a "A"
+    EOT
+    schedule(resources) do |project|
+      result = TaskJuggler::TeamWindow.find(
+        project, [ project.resource('a') ],
+        Time.new(2026, 1, 5), Time.new(2026, 1, 9), 8)
+      assert_equal(true, result['feasible'])
+    end
+  end
+
+  def test_tentative_limit_usage
+    resources = <<~EOT
+      resource a "A" { limits { dailymax 4h } }
+    EOT
+    schedule(resources) do |project|
+      result = TaskJuggler::TeamWindow.find(
+        project, [ project.resource('a') ], '2026-01-05', '2026-01-06', 8)
+      assert_equal(false, result['feasible'],
+                   'An 8 h window must not fit a 4 h daily limit')
+    end
+  end
+
+  def test_penalty_searches_overlapping_starts
+    resources = <<~EOT
+      resource a "A"
+      task busy "Busy" { effort 3h allocate a booking a 2026-01-05-14:00 + 3h }
+    EOT
+    schedule(resources) do |project|
+      penalty = lambda do |startTime, _|
+        startTime.hour == 9 ? 100 : 0
+      end
+      result = TaskJuggler::TeamWindow.find(
+        project, [ project.resource('a') ],
+        '2026-01-05', '2026-01-06', 4, penalty: penalty)
+      assert_equal(true, result['feasible'])
+      assert_equal('2026-01-05T10:00:00+0000',
+                   result['windows'].first['start'])
+    end
+  end
+
+  def test_zero_limit_still_reports_feasible
+    resources = <<~EOT
+      resource a "A"
+    EOT
+    schedule(resources) do |project|
+      result = TaskJuggler::TeamWindow.find(
+        project, [ project.resource('a') ], '2026-01-05', '2026-01-09', 8,
+        limit: 0)
+      assert_equal(true, result['feasible'])
+      assert_equal([], result['windows'])
     end
   end
 end

@@ -132,6 +132,12 @@ class TaskJuggler
         end
       end
 
+      # The current counter value for the period that contains _index_.
+      def used(index)
+        return 0 unless @interval.contains?(index)
+        @scoreboard[idxToSbIdx(index)]
+      end
+
       private
 
       # The project scoreboard and the Limit scoreboard differ from each

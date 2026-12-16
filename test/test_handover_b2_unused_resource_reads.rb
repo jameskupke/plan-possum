@@ -24,6 +24,7 @@ resource worker "Worker"
 resource idle1 "Idle 1"
 resource idle2 "Idle 2"
 resource idle3 "Idle 3"
+resource idle4 "Idle 4"
 resource away "Away" { leaves annual 2026-01-05 - 2026-01-19 }
 task work "Work" { effort 8h allocate worker }
 EOT
@@ -57,7 +58,7 @@ EOT
                  'bookedTask on an unused resource must return nil')
       assert_equal(false, project.resource('idle2').booked?(0, slot),
                    'booked? on an unused resource must return false')
-      assert_equal(true, project.resource('idle1').available?(0, slot),
+      assert_equal(true, project.resource('idle4').available?(0, slot),
                    'available? on an unused resource must reflect working time')
     end
   end

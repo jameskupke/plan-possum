@@ -67,4 +67,71 @@ EOT
     assert_equal('40.0', normal['Free Work'])
     assert_equal('40.0', normal['Workable Free Work'])
   end
+
+  def run_tjp(tjp)
+    Dir.mktmpdir('d3') do |tmpDir|
+      tjpFile = File.join(tmpDir, 'd3.tjp')
+      File.write(tjpFile, tjp)
+      AppConfig.appName = 'taskjuggler3'
+      tj = TaskJuggler.new
+      assert(tj.parse([ tjpFile ]), 'Parser failed')
+      assert(tj.schedule, 'Scheduler failed')
+      assert(tj.generateReports(tmpDir), 'Report generation failed')
+      yield tmpDir
+    end
+  end
+
+  def workable(tmpDir, name)
+    rows = read_csv(File.join(tmpDir, 'limits.csv'))
+    header = rows.shift.map(&:strip)
+    row = rows.find { |values| values.first.strip == name }
+    header.zip(row.map(&:strip)).to_h['Workable Free Work']
+  end
+
+  def base(tasks, limits = '')
+    <<~EOT
+      project d3 "D3" 2026-01-05 +1w {
+        timezone "UTC"
+        workinghours mon - fri 09:00 - 17:00
+        now 2026-01-05
+      }
+      resource capped "Capped" { limits { #{limits} } }
+      resource other "Other"
+      #{tasks}
+      task idle "Idle" { effort 1h allocate other }
+      resourcereport "limits" {
+        formats csv
+        loadunit hours
+        period 2026-01-05 - 2026-01-12
+        columns name, effort, freework, workablefreework
+      }
+    EOT
+  end
+
+  def test_later_booking_in_same_limit_period
+    tjp = base('task load "Load" { effort 8h allocate capped ' +
+               'booking capped 2026-01-06-09:00 + 8h }', 'weeklymax 8h')
+    run_tjp(tjp) do |dir|
+      # Monday is free, but Tuesday's booking already consumes the week.
+      assert_equal('0.0', workable(dir, 'Capped'))
+    end
+  end
+
+  def test_report_period_narrower_than_limit_period
+    tjp = base('task load "Load" { effort 8h allocate capped ' +
+               'booking capped 2026-01-05-09:00 + 8h }', 'weeklymax 8h').
+          sub('period 2026-01-05 - 2026-01-12',
+              'period 2026-01-06 - 2026-01-09')
+    run_tjp(tjp) do |dir|
+      assert_equal('0.0', workable(dir, 'Capped'))
+    end
+  end
+
+  def test_multiple_upper_limits
+    tjp = base('', 'dailymax 4h weeklymax 8h')
+    run_tjp(tjp) do |dir|
+      # Four hours per day, but only eight hours in the whole week.
+      assert_equal('8.0', workable(dir, 'Capped'))
+    end
+  end
 end

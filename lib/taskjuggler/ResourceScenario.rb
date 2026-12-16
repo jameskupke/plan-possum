@@ -175,7 +175,7 @@ class TaskJuggler
     # Return true if the resource is booked for a tasks at the time specified by
     # _sbIdx_.
     def booked?(sbIdx)
-      initScoreboard unless @scoreboard
+      return false unless @scoreboard
       @scoreboard[sbIdx].is_a?(Task)
     end
 
@@ -189,7 +189,7 @@ class TaskJuggler
     # Return the Task that this resource is booked for at the time specified
     # by _sbIdx_. If not booked to a task, nil is returned.
     def bookedTask(sbIdx)
-      initScoreboard unless @scoreboard
+      return nil unless @scoreboard
       return nil unless (sb = @scoreboard[sbIdx]).is_a?(Task)
       sb
     end
@@ -207,6 +207,16 @@ class TaskJuggler
       elsif @limits && !@limits.ok?(sbIdx)
         :limit
       end
+    end
+
+    # Upper limits that apply to _sbIdx_ with their current usage. Used by
+    # read-only planning helpers that need to account for tentative bookings.
+    def upperLimitUsage(sbIdx)
+      initScoreboard unless @scoreboard
+      return [] unless @limits
+
+      @limits.limits.select { |limit| limit.upper && limit.interval.contains?(sbIdx) }.
+        map { |limit| [ limit, limit.used(sbIdx) ] }
     end
 
     # Book the slot indicated by the scoreboard index +sbIdx+ for Task +task+.
@@ -255,6 +265,7 @@ class TaskJuggler
       @effort -= @efficiency
       @limits.dec(sbIdx) if @limits
       task.decLimits(@scenarioIdx, sbIdx, @property)
+      @duties.delete(task) if @scoreboard.none? { |slot| slot == task }
 
       # The cached first/last booked slot bounds stay conservative: an
       # interval that is too wide is correct, only slower to iterate.
@@ -893,20 +904,23 @@ class TaskJuggler
       return getFreeSlots(startIdx, endIdx) if upperLimits.empty?
 
       initScoreboard unless @scoreboard
-      seen = Hash.new(0)
+      # Tentative usage of the free slots accepted so far in this interval.
+      # Existing bookings are already part of Limit#used.
+      added = Hash.new(0)
       count = 0
       startIdx.upto(endIdx - 1) do |idx|
-        val = @scoreboard[idx]
-        next unless val.nil? || val.is_a?(Task)
+        next unless @scoreboard[idx].nil?
 
-        limited = false
-        upperLimits.each do |limit|
-          next unless limit.interval.contains?(idx)
-          key = [ limit, limit.sbIndex(idx) ]
-          seen[key] += 1
-          limited = true if seen[key] > limit.value
+        applicable = upperLimits.select { |limit| limit.interval.contains?(idx) }
+        next unless applicable.all? do |limit|
+          key = [ limit.object_id, limit.sbIndex(idx) ]
+          limit.used(idx) + added[key] < limit.value
         end
-        count += 1 if val.nil? && !limited
+
+        applicable.each do |limit|
+          added[[ limit.object_id, limit.sbIndex(idx) ]] += 1
+        end
+        count += 1
       end
       count
     end
