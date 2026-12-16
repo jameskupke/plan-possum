@@ -12,6 +12,7 @@
 # published by the Free Software Foundation.
 #
 
+require 'json'
 require 'taskjuggler/Tj3AppBase'
 require 'taskjuggler/TaskJuggler'
 
@@ -63,6 +64,12 @@ class TaskJuggler
       @timeSheets = []
       # The file names of the status sheet files to check.
       @statusSheets = []
+      # Where to write a versioned JSON booking export, nil for none.
+      @bookingExport = nil
+      # Print only the compact booking summary.
+      @bookingSummary = false
+      # Filters for the booking export.
+      @bookingFilters = {}
 
       # Show some progress information by default
       TaskJuggler::Log.silent = false
@@ -157,6 +164,27 @@ EOT
                  format('Abort program on warnings like we do on errors.')) do
           @abortOnWarning = true
         end
+        @opts.on('--booking-export <file>', String,
+                 format('Write a versioned JSON booking export to <file>. ' +
+                        'Use - for stdout.')) do |arg|
+          @bookingExport = arg
+        end
+        @opts.on('--booking-summary',
+                 format('Print only the compact booking summary as JSON.')) do
+          @bookingSummary = true
+        end
+        @opts.on('--booking-filter <key=value>', String,
+                 format('Limit the booking export. Keys: task, resource, ' +
+                        'start, end, scenario. Can be used multiple times.')) do |arg|
+          key, value = arg.split('=', 2)
+          if value.nil? || !%w[task resource start end scenario].include?(key)
+            error('tj3_booking_filter',
+                  "Invalid booking filter '#{arg}'. Expected key=value with " +
+                  'key one of task, resource, start, end, scenario.')
+          else
+            @bookingFilters[key] = value
+          end
+        end
         @opts.on('-o', '--output-dir <directory>', String,
                 format('Directory the reports should go into')) do |arg|
           @outputDir = arg + (arg[-1] == ?/ ? '' : '/')
@@ -202,6 +230,10 @@ EOT
         return 1 if !tj.checkStatusSheet(ss) || tj.errors > 0
       end
 
+      if @bookingExport || @bookingSummary
+        return 1 unless exportBookings(tj.project)
+      end
+
       # Check for freeze mode and generate the booking file if requested.
       if @freeze
         return 1 unless tj.freeze(@freezeDate, @freezeByTask) &&
@@ -228,6 +260,27 @@ EOT
       end
 
       0
+    end
+
+    private
+
+    def exportBookings(project)
+      data = BookingExport.export(project, @bookingFilters)
+      if @bookingSummary
+        puts JSON.pretty_generate(data['summary'])
+      end
+      if @bookingExport
+        json = JSON.pretty_generate(data) + "\n"
+        if @bookingExport == '-'
+          print json
+        else
+          File.write(@bookingExport, json)
+        end
+      end
+      true
+    rescue TjException, IOError, SystemCallError => e
+      error('tj3_booking_export', "Booking export failed: #{e.message}")
+      false
     end
 
   end
