@@ -10,7 +10,6 @@ $:.unshift File.join(File.dirname(__FILE__), '..', 'lib') if __FILE__ == $0
 
 require 'test/unit'
 require 'tmpdir'
-require 'csv'
 
 require 'taskjuggler/Tj3Config'
 require 'taskjuggler/TaskJuggler'
@@ -53,9 +52,15 @@ EOT
   end
 
   def weekly_headings(file)
-    header = CSV.read(file, col_sep: ';').first
+    header = read_csv(file).first
     # name, effort, then one cell per week
     header.drop(2)
+  end
+
+  def read_csv(file)
+    File.readlines(file, chomp: true).reject(&:empty?).map do |line|
+      line.split(';', -1).map { |value| value.strip.sub(/\A"/, '').sub(/"\z/, '') }
+    end
   end
 
   def test_explicit_project_bounds_are_not_auto_fitted

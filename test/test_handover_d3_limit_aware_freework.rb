@@ -10,7 +10,6 @@ $:.unshift File.join(File.dirname(__FILE__), '..', 'lib') if __FILE__ == $0
 
 require 'test/unit'
 require 'tmpdir'
-require 'csv'
 
 require 'taskjuggler/Tj3Config'
 require 'taskjuggler/TaskJuggler'
@@ -42,9 +41,15 @@ EOT
       assert(tj.parse([ tjpFile ]), 'Parser failed')
       assert(tj.schedule, 'Scheduler failed')
       assert(tj.generateReports(tmpDir), 'Report generation failed')
-      rows = CSV.read(File.join(tmpDir, 'limits.csv'), col_sep: ';')
+      rows = read_csv(File.join(tmpDir, 'limits.csv'))
       header = rows.shift.map(&:strip)
       rows.map { |row| [ header, row.map(&:strip) ].transpose.to_h }
+    end
+  end
+
+  def read_csv(file)
+    File.readlines(file, chomp: true).reject(&:empty?).map do |line|
+      line.split(';', -1).map { |value| value.strip.sub(/\A"/, '').sub(/"\z/, '') }
     end
   end
 
