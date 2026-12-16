@@ -36,6 +36,16 @@ resourcereport "explicit" {
   hidetask 0
   columns name, effort, weekly { period 2027-01-04 - 2027-04-26 }
 }
+textreport "outer" {
+  formats html
+  period 2027-02-01 - 2027-03-01
+  resourcereport "inner" {
+    formats csv
+    loadunit hours
+    hidetask 0
+    columns name, effort, weekly
+  }
+}
 EOT
 
   def generate_reports
@@ -73,6 +83,16 @@ EOT
                    'like an explicitly requested weekly period')
       assert_equal('2027-01-04', auto.first)
       assert_equal(16, auto.length)
+    end
+  end
+
+  def test_nested_report_inherits_the_parent_period
+    generate_reports do |dir|
+      inner = weekly_headings(File.join(dir, 'inner.csv'))
+      assert_equal('2027-02-01', inner.first,
+                   'A nested report must not auto-fit outside the period ' +
+                   'provided by its enclosing report')
+      assert_equal(4, inner.length)
     end
   end
 end

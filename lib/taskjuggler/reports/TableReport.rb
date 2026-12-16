@@ -216,6 +216,18 @@ class TaskJuggler
     # type of columns. _scenarios_ is a list of scenario indexes. _columnDef_
     # is a reference to the TableColumnDefinition object describing the
     # current column.
+
+    # True if _attribute_ was provided anywhere in the report hierarchy.
+    # Nested reports inherit period bounds from their enclosing report.
+    def boundProvided?(attribute)
+      report = @report
+      while report
+        return true if report.provided(attribute)
+        report = report.parent
+      end
+      false
+    end
+
     def adjustColumnPeriod(columnDef, tasks = [], scenarios = [])
       # If we have user specified dates for the report period or the column
       # period, we don't adjust the period. This flag is used to mark if we
@@ -230,9 +242,13 @@ class TaskJuggler
         doNotAdjustStart = true
       else
         # Use the report start date. An explicit report start is a user
-        # choice even when it happens to equal the project start.
+        # choice even when it happens to equal the project start. Nested
+        # reports inherit the period from their enclosing report, so check
+        # the whole report hierarchy.
         rStart = a('start')
-        doNotAdjustStart = true if @report.provided('start')
+        if boundProvided?('start') || rStart != @project['start']
+          doNotAdjustStart = true
+        end
       end
 
       if columnDef.end
@@ -240,7 +256,9 @@ class TaskJuggler
         doNotAdjustEnd = true
       else
         rEnd = a('end')
-        doNotAdjustEnd = true if @report.provided('end')
+        if boundProvided?('end') || rEnd != @project['end']
+          doNotAdjustEnd = true
+        end
       end
       origStart = rStart
       origEnd = rEnd
