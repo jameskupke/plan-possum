@@ -80,7 +80,7 @@ class TaskJuggler
     end
 
     def processArguments(argv)
-      super do
+      files = super do
         @opts.banner.prepend(<<'EOT'
 Plan Possum schedules a project and generates its reports. Use .plan for
 the project and .planinc for includes. Legacy .tjp and .tji files can be mixed
@@ -207,6 +207,20 @@ EOT
           @maxCpuCores = arg
         end
       end
+
+      # Machine-readable output must not be mixed with the banner or the
+      # progress log on stdout.
+      if @bookingExport == '-' || @bookingSummary || @explainTaskJson
+        @silent = true
+        TaskJuggler::Log.silent = true
+      end
+      if @bookingSummary && @bookingExport == '-'
+        error('tj3_booking_conflict',
+              "Use either '--booking-summary' or '--booking-export -', " +
+              'not both.')
+      end
+
+      files
     end
 
     def appMain(files)

@@ -178,7 +178,7 @@ EOT
         if e.is_a?(SystemExit) || e.is_a?(Interrupt)
           # Don't show backtrace on user interrupt unless we are in debug mode.
           $stderr.puts e.backtrace.join("\n") if $DEBUG
-          1
+          return e.is_a?(SystemExit) ? e.status : 1
         else
           fatal('crash_trap', "#{e}\n#{e.backtrace.join("\n")}\n\n" +
                 "#{'*' * 79}\nYou have triggered a bug in " +

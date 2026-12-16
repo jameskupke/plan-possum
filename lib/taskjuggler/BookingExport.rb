@@ -39,41 +39,60 @@ class TaskJuggler
         raise TjException.new, "Unknown scenario '#{scenarioId}'"
       end
 
-      startTime = filter(filters, :start)
-      endTime = filter(filters, :end)
-      startTime = startTime ? to_time(startTime) : project['start']
-      endTime = endTime ? to_time(endTime) : project['end']
-      startTime = project['start'] if startTime < project['start']
-      endTime = project['end'] if endTime > project['end']
-      if startTime >= endTime
+      taskPattern = filter(filters, :task)
+      resourcePattern = filter(filters, :resource)
+
+      requestedStart = filter(filters, :start)
+      requestedEnd = filter(filters, :end)
+      rawStart = requestedStart ? to_time(requestedStart) : project['start']
+      rawEnd = requestedEnd ? to_time(requestedEnd) : project['end']
+      if rawStart >= rawEnd
         raise TjException.new, 'The booking export interval is empty'
       end
 
-      taskPattern = filter(filters, :task)
-      resourcePattern = filter(filters, :resource)
-      iv = TimeInterval.new(startTime, endTime)
+      startTime = [ rawStart, project['start'] ].max
+      endTime = [ rawEnd, project['end'] ].min
+      empty = startTime >= endTime
+      if empty
+        filterStart = rawStart
+        filterEnd = rawEnd
+      else
+        filterStart = startTime
+        filterEnd = endTime
+      end
 
       entries = []
-      seen = {}
-      project.resources.each do |resource|
-        next unless resource.leaf?
-        next if seen[resource.fullId]
-        seen[resource.fullId] = true
-        next unless id_matches?(resourcePattern, resource.fullId)
+      unless empty
+        iv = TimeInterval.new(startTime, endTime)
+        # Include the slot that contains a non-aligned end so no booking is
+        # lost; the emitted intervals are clipped to the requested range.
+        queryEnd = [ endTime + project['scheduleGranularity'],
+                     project['end'] ].min
+        queryIv = TimeInterval.new(startTime, queryEnd)
 
-        resource.getBookings(scenarioIdx, iv, false).each do |booking|
-          next unless id_matches?(taskPattern, booking.task.fullId)
+        seen = {}
+        project.resources.each do |resource|
+          next unless resource.leaf?
+          next if seen[resource.fullId]
+          seen[resource.fullId] = true
+          next unless property_matches?(resourcePattern, resource)
 
-          booking.intervals.each do |interval|
-            next unless interval.start < iv.end && interval.end > iv.start
+          resource.getBookings(scenarioIdx, queryIv, false).each do |booking|
+            next unless property_matches?(taskPattern, booking.task)
 
-            entries << {
-              'task' => booking.task.fullId,
-              'resource' => resource.fullId,
-              'start' => interval.start.to_s('%Y-%m-%dT%H:%M:%S%z'),
-              'end' => interval.end.to_s('%Y-%m-%dT%H:%M:%S%z'),
-              'hours' => round((interval.end - interval.start) / 3600.0)
-            }
+            booking.intervals.each do |interval|
+              intervalStart = [ interval.start, iv.start ].max
+              intervalEnd = [ interval.end, iv.end ].min
+              next if intervalStart >= intervalEnd
+
+              entries << {
+                'task' => booking.task.fullId,
+                'resource' => resource.fullId,
+                'start' => intervalStart.to_s('%Y-%m-%dT%H:%M:%S%z'),
+                'end' => intervalEnd.to_s('%Y-%m-%dT%H:%M:%S%z'),
+                'hours' => round((intervalEnd - intervalStart) / 3600.0)
+              }
+            end
           end
         end
       end
@@ -87,8 +106,8 @@ class TaskJuggler
         'filters' => {
           'task' => taskPattern,
           'resource' => resourcePattern,
-          'start' => iv.start.to_s('%Y-%m-%dT%H:%M:%S%z'),
-          'end' => iv.end.to_s('%Y-%m-%dT%H:%M:%S%z'),
+          'start' => filterStart.to_s('%Y-%m-%dT%H:%M:%S%z'),
+          'end' => filterEnd.to_s('%Y-%m-%dT%H:%M:%S%z'),
           'scenario' => project.scenario(scenarioIdx).get('id')
         },
         'bookings' => entries,
@@ -116,24 +135,28 @@ class TaskJuggler
     def self.filter(filters, key)
       value = filters[key] || filters[key.to_s]
       return nil if value.nil?
-      value = value.to_s
-      value.empty? ? nil : value
+      return nil if value.respond_to?(:empty?) && value.empty?
+      # Keep Time/TjTime values intact for the date filters.
+      return value if key == :start || key == :end
+
+      value.to_s
     end
 
     def self.to_time(value)
-      return value if value.is_a?(Time)
+      return value if value.is_a?(TjTime)
+      return TjTime.new(value) if value.is_a?(Time)
 
       TjTime.new(value.to_s)
     end
 
-    # Match an id against a glob. A pattern also matches any ancestor of the
-    # id, so 'team' selects 'team.alice' as well.
-    def self.id_matches?(pattern, id)
+    # Match a property against a glob. A pattern also matches any ancestor,
+    # so 'team' selects 'team.alice' and a flat-namespace child 'alice' whose
+    # parent is 'team'.
+    def self.property_matches?(pattern, property)
       return true if pattern.nil?
 
-      parts = id.split('.')
-      (0...parts.length).any? do |i|
-        File.fnmatch?(pattern, parts[0, i + 1].join('.'))
+      ([ property ] + property.ancestors(true)).any? do |node|
+        File.fnmatch?(pattern, node.fullId)
       end
     end
 

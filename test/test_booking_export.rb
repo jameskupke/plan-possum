@@ -18,10 +18,11 @@ class TestBookingExport < Test::Unit::TestCase
   TJP = <<'EOT'
 project bx "Booking Export" 2026-01-05 +3d {
   timezone "UTC"
+  timingresolution 60min
   workinghours mon - fri 09:00 - 17:00
   now 2026-01-05
 }
-resource alice "Alice"
+resource team "Team" { resource alice "Alice" }
 resource bob "Bob"
 task a "A" { effort 8h allocate alice }
 task b "B" { effort 8h allocate bob }
@@ -76,6 +77,41 @@ EOT
       assert_equal([], day2['bookings'])
       assert_equal(0, day2['summary']['entries'])
       assert_equal(0.0, day2['summary']['hours'])
+
+      disjoint = TaskJuggler::BookingExport.export(
+        project, start: '2025-01-01', end: '2025-01-04')
+      assert_equal([], disjoint['bookings'])
+      assert_equal(0, disjoint['summary']['entries'])
+    end
+  end
+
+  def test_parent_resource_filter
+    schedule do |project, _|
+      data = TaskJuggler::BookingExport.export(project, resource: 'team')
+      assert_equal([ 'alice' ],
+                   data['bookings'].map { |booking| booking['resource'] }.uniq)
+      assert_equal(8.0, data['summary']['hours'])
+    end
+  end
+
+  def test_non_aligned_bounds_are_clipped
+    schedule do |project, _|
+      data = TaskJuggler::BookingExport.export(
+        project, resource: 'alice',
+        start: '2026-01-05-09:30', end: '2026-01-05-10:30')
+      assert_equal(1, data['bookings'].length)
+      booking = data['bookings'].first
+      assert_equal('2026-01-05T09:30:00+0000', booking['start'])
+      assert_equal('2026-01-05T10:30:00+0000', booking['end'])
+      assert_equal(1.0, booking['hours'])
+    end
+  end
+
+  def test_time_objects_as_filter_values
+    schedule do |project, _|
+      data = TaskJuggler::BookingExport.export(
+        project, start: Time.utc(2026, 1, 6), end: Time.utc(2026, 1, 8))
+      assert_equal([], data['bookings'])
     end
   end
 
@@ -100,12 +136,18 @@ EOT
     schedule do |_, tjpFile|
       bin = File.expand_path('../bin/possum', __dir__)
       out, err, status = Open3.capture3(
-        RbConfig.ruby, bin, '--silent', '--no-reports',
+        RbConfig.ruby, bin, '--no-reports',
         '--booking-export', '-', tjpFile)
       assert(status.success?, "CLI failed: #{err}")
       data = JSON.parse(out)
       assert_equal(TaskJuggler::BookingExport::VERSION, data['version'])
       assert_equal(2, data['summary']['entries'])
+
+      _, _, combined = Open3.capture3(
+        RbConfig.ruby, bin, '--no-reports', '--booking-summary',
+        '--booking-export', '-', tjpFile)
+      assert_equal(false, combined.success?,
+                   'Two JSON documents on stdout must be rejected')
     end
   end
 end
