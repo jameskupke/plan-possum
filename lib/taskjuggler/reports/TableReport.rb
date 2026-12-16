@@ -228,9 +228,10 @@ class TaskJuggler
         rStart = columnDef.start
         doNotAdjustStart = true
       else
-        # Use the report start date.
+        # Use the report start date. An explicit report start is a user
+        # choice even when it happens to equal the project start.
         rStart = a('start')
-        doNotAdjustStart = true if rStart != @project['start']
+        doNotAdjustStart = true if @report.provided('start')
       end
 
       if columnDef.end
@@ -238,7 +239,7 @@ class TaskJuggler
         doNotAdjustEnd = true
       else
         rEnd = a('end')
-        doNotAdjustEnd = true if rEnd != @project['end']
+        doNotAdjustEnd = true if @report.provided('end')
       end
       origStart = rStart
       origEnd = rEnd
