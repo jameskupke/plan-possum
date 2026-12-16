@@ -115,6 +115,7 @@ class TaskJuggler
                              "#{@report.project.reportContexts.last.
                                 dynamicReportId}")
       html << rt_to_html('header')
+      html << rt_to_html('prolog')
       html << (tableFrame = generateHtmlTableFrame)
 
       # Now generate the actual table with the data.
@@ -142,6 +143,7 @@ class TaskJuggler
         td
       end
 
+      html << rt_to_html('epilog')
       html << rt_to_html('footer')
       html
     end
