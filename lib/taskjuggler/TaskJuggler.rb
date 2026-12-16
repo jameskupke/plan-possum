@@ -19,6 +19,7 @@ require 'taskjuggler/Project'
 require 'taskjuggler/MessageHandler'
 require 'taskjuggler/Log'
 require 'taskjuggler/BookingExport'
+require 'taskjuggler/TaskDiagnostics'
 
 # The TaskJuggler class models the object that provides access to the
 # fundamental features of the TaskJuggler software. It can read project

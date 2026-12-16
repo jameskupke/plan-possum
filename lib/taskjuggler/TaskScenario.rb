@@ -1752,7 +1752,217 @@ class TaskJuggler
       list
     end
 
+    # Explain why this task started later than its own constraints allow. The
+    # result is read-only and never changes the schedule.
+    def explainDelay
+      result = {
+        'task' => @property.fullId,
+        'scenario' => @project.scenario(@scenarioIdx).get('id'),
+        'scheduled_start' => dateString(@start),
+        'scheduled_end' => dateString(@end),
+        'earliest_possible_start' => nil,
+        'earliest_bookable_start' => nil,
+        'earliest_bookable_start_exact' => false,
+        'note' => nil,
+        'reasons' => [],
+        'competing_tasks' => [],
+        'contended_resources' => []
+      }
+      unless @start
+        result['note'] = 'Task is not scheduled.'
+        return result
+      end
+      unless @forward
+        result['earliest_possible_start'] = dateString(@start)
+        result['earliest_bookable_start'] = dateString(@start)
+        result['note'] = 'Task is scheduled backwards (ALAP); the earliest ' +
+                         'start is not derived.'
+        return result
+      end
+
+      earliest = constraintStart
+      bookable, exact = earliestBookableStart(earliest)
+      result['earliest_possible_start'] = dateString(earliest)
+      result['earliest_bookable_start'] = dateString(bookable || earliest)
+      result['earliest_bookable_start_exact'] = exact
+      unless exact
+        result['note'] = 'No slot in the project allowed all allocations; ' +
+                         'the bookable start is a lower bound.'
+      end
+
+      reasons = dependencyReasons
+      reasons += windowReasons(earliest, @start) if @start > earliest
+      result['reasons'] = reasons
+
+      competing = (@competitors || []).map(&:fullId)
+      resources = []
+      (@contendedResources || {}).each do |task, resourceHash|
+        competing << task.fullId
+        resources += resourceHash.keys.map(&:fullId)
+      end
+      result['competing_tasks'] = competing.uniq.sort
+      result['contended_resources'] = resources.uniq.sort
+      result
+    end
+
   private
+
+    def dateString(date)
+      date ? date.to_s('%Y-%m-%dT%H:%M:%S%z') : nil
+    end
+
+    # Earliest date allowed by dependencies, a fixed start and the parent
+    # start, advanced to working time. Resource availability is not included.
+    def constraintStart
+      date = @project['start']
+      if @property.provided('start', @scenarioIdx) && @start && @start > date
+        date = @start
+      end
+      (@property['depends', @scenarioIdx] || []).each do |dep|
+        next unless (depTask = dep.task)
+        limit = depTask[dep.onEnd ? 'end' : 'start', @scenarioIdx]
+        next unless limit
+        limit += dep.gapDuration
+        limit = addWorkingSlots(limit, dep.gapLength) if dep.gapLength > 0
+        date = limit if limit > date
+      end
+      if (parent = @property.parent) &&
+         (parentStart = parent['start', @scenarioIdx]) && parentStart > date
+        date = parentStart
+      end
+      nextWorkingSlot(date)
+    end
+
+    def nextWorkingSlot(date)
+      date = @project['start'] if date < @project['start']
+      date = @project['end'] if date > @project['end']
+      idx = @project.dateToIdx(date)
+      while idx < @project.scoreboardSize &&
+            (!@project.isWorkingTime(@project.idxToDate(idx)) || !onShift?(idx))
+        idx += 1
+      end
+      idx < @project.scoreboardSize ? @project.idxToDate(idx) :
+                                      @project['end']
+    end
+
+    # First working slot at or after _startDate_ where every allocation can
+    # book. Returns [ date, exact ].
+    def earliestBookableStart(startDate)
+      startIdx = @project.dateToIdx(startDate)
+      (startIdx...@project.scoreboardSize).each do |idx|
+        next unless @project.isWorkingTime(@project.idxToDate(idx)) &&
+                    onShift?(idx)
+        return [ @project.idxToDate(idx), true ] if allocationsBookable?(idx)
+      end
+      [ nil, false ]
+    end
+
+    def allocationsBookable?(sbIdx)
+      @allocate.all? { |allocation| allocationBookable?(allocation, sbIdx) }
+    end
+
+    def allocationBookable?(allocation, sbIdx)
+      allocation.candidates(@scenarioIdx).any? do |candidate|
+        if allocation.mandatory
+          candidate.allLeaves.all? { |resource| slotFreeFor?(resource, sbIdx) }
+        else
+          candidate.allLeaves.any? { |resource| slotFreeFor?(resource, sbIdx) }
+        end
+      end
+    end
+
+    # A slot booked by this task is free for the purpose of finding the
+    # earliest start of a hypothetical re-run.
+    def slotFreeFor?(resource, sbIdx)
+      return true if resource.bookedTask(@scenarioIdx, sbIdx) == @property
+      resource.available?(@scenarioIdx, sbIdx)
+    end
+
+    def dependencyReasons
+      reasons = []
+      (@property['depends', @scenarioIdx] || []).each do |dep|
+        next unless (depTask = dep.task)
+        limit = depTask[dep.onEnd ? 'end' : 'start', @scenarioIdx]
+        next unless limit
+        limit += dep.gapDuration
+        limit = addWorkingSlots(limit, dep.gapLength) if dep.gapLength > 0
+        next unless limit > @project['start']
+        reasons << { 'kind' => 'dependency', 'task' => depTask.fullId,
+                     'detail' => "predecessor " +
+                                 "#{dep.onEnd ? 'ends' : 'starts'} " +
+                                 dateString(limit) }
+      end
+      if @property.provided('start', @scenarioIdx)
+        reasons << { 'kind' => 'fixed start',
+                     'detail' => "start is fixed at #{dateString(@start)}" }
+      end
+      reasons
+    end
+
+    def addWorkingSlots(date, slots)
+      return date if slots <= 0
+      idx = @project.dateToIdx(date)
+      count = 0
+      while idx < @project.scoreboardSize && count < slots
+        idx += 1
+        count += 1 if @project.isWorkingTime(@project.idxToDate(idx)) &&
+                      onShift?(idx)
+      end
+      @project.idxToDate(idx)
+    end
+
+    def windowReasons(fromDate, toDate)
+      fromIdx = @project.dateToIdx(fromDate)
+      toIdx = @project.dateToIdx(toDate)
+      counts = {}
+      (fromIdx...toIdx).each do |idx|
+        slotReasons(idx).each do |kind, detail|
+          key = [ kind, detail ]
+          counts[key] ||= [ 0, idx ]
+          counts[key][0] += 1
+        end
+      end
+      counts.map do |(kind, detail), (count, firstIdx)|
+        { 'kind' => kind, 'detail' => detail, 'slots' => count,
+          'first_slot' => dateString(@project.idxToDate(firstIdx)) }
+      end.sort_by do |reason|
+        [ -reason['slots'], reason['kind'], reason['detail'] ]
+      end
+    end
+
+    def slotReasons(sbIdx)
+      # Nights and weekends are normal, not a delay reason. Only working
+      # slots are classified.
+      unless @project.isWorkingTime(@project.idxToDate(sbIdx)) && onShift?(sbIdx)
+        return []
+      end
+
+      reasons = []
+      @allocate.each do |allocation|
+        next if allocationBookable?(allocation, sbIdx)
+        allocation.candidates(@scenarioIdx).each do |candidate|
+          candidate.allLeaves.each do |resource|
+            case resource.slotBlocker(@scenarioIdx, sbIdx)
+            when :booked
+              other = resource.bookedTask(@scenarioIdx, sbIdx)
+              if other && other != @property
+                reasons << [ 'resource contention',
+                             "#{resource.fullId} booked by #{other.fullId}" ]
+              end
+            when :timeoff
+              reasons << [ 'calendar', "#{resource.fullId} is off duty" ]
+            when :limit
+              reasons << [ 'allocation limit',
+                           "#{resource.fullId} limit reached" ]
+            end
+          end
+        end
+      end
+      if @allLimits && !limitsOk?(sbIdx)
+        reasons << [ 'allocation limit', 'task limit reached' ]
+      end
+      reasons.uniq
+    end
 
     def scheduleSlot
       # Tasks must always be scheduled in a single contigous fashion.
