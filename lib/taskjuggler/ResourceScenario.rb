@@ -194,6 +194,21 @@ class TaskJuggler
       sb
     end
 
+    # Classify why a slot cannot be booked: :booked for a booking by another
+    # task, :timeoff for leave or off-duty time, :limit when an upper limit is
+    # reached, or nil when the slot is free.
+    def slotBlocker(sbIdx)
+      initScoreboard unless @scoreboard
+      value = @scoreboard[sbIdx]
+      if value.is_a?(Task)
+        :booked
+      elsif !value.nil?
+        :timeoff
+      elsif @limits && !@limits.ok?(sbIdx)
+        :limit
+      end
+    end
+
     # Book the slot indicated by the scoreboard index +sbIdx+ for Task +task+.
     # If +force+ is true, overwrite the existing booking for this slot. The
     # method returns true if the slot was available.

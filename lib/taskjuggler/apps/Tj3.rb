@@ -12,6 +12,7 @@
 # published by the Free Software Foundation.
 #
 
+require 'json'
 require 'taskjuggler/Tj3AppBase'
 require 'taskjuggler/TaskJuggler'
 
@@ -63,6 +64,10 @@ class TaskJuggler
       @timeSheets = []
       # The file names of the status sheet files to check.
       @statusSheets = []
+      # Task id to explain after scheduling, nil for none.
+      @explainTask = nil
+      # Print the explanation as JSON.
+      @explainTaskJson = false
 
       # Show some progress information by default
       TaskJuggler::Log.silent = false
@@ -157,6 +162,15 @@ EOT
                  format('Abort program on warnings like we do on errors.')) do
           @abortOnWarning = true
         end
+        @opts.on('--explain-task <task id>', String,
+                 format('Explain why the task started later than its ' +
+                        'constraints allow.')) do |arg|
+          @explainTask = arg
+        end
+        @opts.on('--explain-task-json',
+                 format('Print the task explanation as JSON.')) do
+          @explainTaskJson = true
+        end
         @opts.on('-o', '--output-dir <directory>', String,
                 format('Directory the reports should go into')) do |arg|
           @outputDir = arg + (arg[-1] == ?/ ? '' : '/')
@@ -202,6 +216,10 @@ EOT
         return 1 if !tj.checkStatusSheet(ss) || tj.errors > 0
       end
 
+      if @explainTask
+        return 1 unless explainTask(tj.project)
+      end
+
       # Check for freeze mode and generate the booking file if requested.
       if @freeze
         return 1 unless tj.freeze(@freezeDate, @freezeByTask) &&
@@ -228,6 +246,50 @@ EOT
       end
 
       0
+    end
+
+    private
+
+    def explainTask(project)
+      task = project.task(@explainTask)
+      unless task
+        error('tj3_explain_task', "Unknown task '#{@explainTask}'")
+        return false
+      end
+
+      diagnosis = TaskDiagnostics.explain(task)
+      if @explainTaskJson
+        puts JSON.pretty_generate(diagnosis)
+      else
+        puts "Task: #{diagnosis['task']} (#{diagnosis['scenario']})"
+        puts "Scheduled: #{diagnosis['scheduled_start']} - " +
+             "#{diagnosis['scheduled_end']}"
+        puts "Earliest possible start: #{diagnosis['earliest_possible_start']}"
+        exact = diagnosis['earliest_bookable_start_exact'] ? 'exact' :
+                                                             'lower bound'
+        puts "Earliest bookable start: #{diagnosis['earliest_bookable_start']} " +
+             "(#{exact})"
+        puts "Note: #{diagnosis['note']}" if diagnosis['note']
+        if diagnosis['reasons'].empty?
+          puts 'No delay reasons found.'
+        else
+          puts 'Reasons:'
+          diagnosis['reasons'].each do |reason|
+            detail = reason['detail']
+            detail += " (task #{reason['task']})" if reason['task']
+            detail += " [#{reason['slots']} slots]" if reason['slots']
+            puts "  - #{reason['kind']}: #{detail}"
+          end
+        end
+        unless diagnosis['competing_tasks'].empty?
+          puts "Competing tasks: #{diagnosis['competing_tasks'].join(', ')}"
+        end
+        unless diagnosis['contended_resources'].empty?
+          puts "Contended resources: " +
+               "#{diagnosis['contended_resources'].join(', ')}"
+        end
+      end
+      true
     end
 
   end
