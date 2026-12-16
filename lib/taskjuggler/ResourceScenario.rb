@@ -163,6 +163,7 @@ class TaskJuggler
     # Returns true if the resource is available at the time specified by
     # _sbIdx_.
     def available?(sbIdx)
+      initScoreboard unless @scoreboard
       return false unless @scoreboard[sbIdx].nil?
 
       limits = @limits
@@ -174,6 +175,7 @@ class TaskJuggler
     # Return true if the resource is booked for a tasks at the time specified by
     # _sbIdx_.
     def booked?(sbIdx)
+      initScoreboard unless @scoreboard
       @scoreboard[sbIdx].is_a?(Task)
     end
 
@@ -187,6 +189,7 @@ class TaskJuggler
     # Return the Task that this resource is booked for at the time specified
     # by _sbIdx_. If not booked to a task, nil is returned.
     def bookedTask(sbIdx)
+      initScoreboard unless @scoreboard
       return nil unless (sb = @scoreboard[sbIdx]).is_a?(Task)
       sb
     end
