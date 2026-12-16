@@ -52,6 +52,7 @@ class TaskJuggler
       'effortleft'        => [ 'Effort Left',          true,   :right, true ],
       'freetime'          => [ 'Free Time',            true,   :right, true ],
       'freework'          => [ 'Free Work',            true,   :right, true ],
+      'workablefreework'  => [ 'Workable Free Work',   true,   :right, true ],
       'followers'         => [ 'Followers',            false,  :left,  true ],
       'fte'               => [ 'FTE',                  true,   :right, true ],
       'headcount'         => [ 'Headcount',            true,   :right, true ],

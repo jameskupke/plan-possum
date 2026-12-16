@@ -415,6 +415,14 @@ class TaskJuggler
       query.string = query.scaleLoad(work)
     end
 
+    # The unallocated effort of the Resource during the specified interval
+    # that is within its upper work limits.
+    def query_workablefreework(query)
+      query.sortable = query.numerical = work =
+        getEffectiveWorkableFreeWork(query.startIdx, query.endIdx)
+      query.string = query.scaleLoad(work)
+    end
+
     # The the Full-time equivalent for the resource or group.
     def query_fte(query)
       fte = 0.0
@@ -610,6 +618,16 @@ class TaskJuggler
     def getEffectiveFreeWork(startIdx, endIdx)
       treeSum(startIdx, endIdx) do
         @project.convertToDailyLoad(getFreeSlots(startIdx, endIdx) *
+                                    @project['scheduleGranularity']) *
+                                    @efficiency
+      end
+    end
+
+    # Return the unallocated work of the resource and its children weighted by
+    # their efficiency, excluding free slots beyond an upper work limit.
+    def getEffectiveWorkableFreeWork(startIdx, endIdx)
+      treeSum(startIdx, endIdx) do
+        @project.convertToDailyLoad(getWorkableFreeSlots(startIdx, endIdx) *
                                     @project['scheduleGranularity']) *
                                     @efficiency
       end

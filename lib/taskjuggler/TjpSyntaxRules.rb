@@ -4075,6 +4075,15 @@ the resource.
 EOT
          )
 
+    singlePattern('_workablefreework')
+    descr(<<'EOT'
+The amount of unallocated work capacity of a resource during the reporting
+period that is within the resource's upper work limits. Unlike ''freework''
+this excludes free slots that the resource can no longer use because a
+weekly, monthly or similar limit has already been reached.
+EOT
+         )
+
     singlePattern('_fte')
     descr(<<'EOT'
 The Full-Time-Equivalent of a resource or group. This is the ratio of the
