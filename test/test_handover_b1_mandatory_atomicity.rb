@@ -9,6 +9,8 @@ $:.unshift File.join(File.dirname(__FILE__), '..', 'lib') if __FILE__ == $0
 
 require 'test/unit'
 require 'tmpdir'
+require 'open3'
+require 'rbconfig'
 
 require 'taskjuggler/Tj3Config'
 require 'taskjuggler/TaskJuggler'
@@ -85,5 +87,33 @@ class TestMandatoryAllocationAtomicity < Test::Unit::TestCase
                'allocate a { mandatory }'
     assert_equal(1, schedule(reversed)['a'])
     assert_equal(1, schedule(reversed)['b'])
+  end
+
+  def test_mandatory_respects_task_limits
+    tjp = <<~EOT
+      project b1 "B1" 2026-01-05 +1d {
+        timezone "UTC"
+        timingresolution 60min
+        workinghours mon - fri 09:00 - 17:00
+        now 2026-01-05
+      }
+      #{DEFAULT_RESOURCES}
+      task t "T" {
+        effort 4h
+        limits { dailymax 3h }
+        allocate a { mandatory }
+        allocate b { mandatory }
+      }
+    EOT
+    Dir.mktmpdir('b1') do |tmpDir|
+      tjpFile = File.join(tmpDir, 'b1.tjp')
+      File.write(tjpFile, tjp)
+      bin = File.expand_path('../bin/possum', __dir__)
+      _, _, status = Open3.capture3(
+        RbConfig.ruby, bin, '--silent', '--no-reports', tjpFile)
+      assert_equal(false, status.success?,
+                   'Two mandatory resources per slot must not exceed the ' +
+                   'task limit and silently overbook')
+    end
   end
 end

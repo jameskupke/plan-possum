@@ -91,6 +91,21 @@ class TestTaskDiagnostics < Test::Unit::TestCase
     end
   end
 
+  def test_container_subtask_delay
+    tasks = <<~EOT
+      task a "A" { effort 8h allocate r }
+      task phase "Phase" {
+        task b "B" { effort 8h allocate r }
+      }
+    EOT
+    schedule(tasks) do |project|
+      diagnosis = TaskJuggler::TaskDiagnostics.explain(project.task('phase.b'))
+      assert_include(kinds(diagnosis), 'resource contention')
+      assert_operator(diagnosis['earliest_possible_start'], :<,
+                      diagnosis['scheduled_start'])
+    end
+  end
+
   def test_cli_explain_task
     tasks = <<~EOT
       task a "A" { effort 8h allocate r }

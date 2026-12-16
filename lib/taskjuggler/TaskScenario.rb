@@ -1781,14 +1781,11 @@ class TaskJuggler
       end
 
       earliest = constraintStart
-      bookable, exact = earliestBookableStart(earliest)
+      bookable, exact, note = earliestBookableStart(earliest)
       result['earliest_possible_start'] = dateString(earliest)
       result['earliest_bookable_start'] = dateString(bookable || earliest)
       result['earliest_bookable_start_exact'] = exact
-      unless exact
-        result['note'] = 'No slot in the project allowed all allocations; ' +
-                         'the bookable start is a lower bound.'
-      end
+      result['note'] = note if note
 
       reasons = dependencyReasons
       reasons += windowReasons(earliest, @start) if @start > earliest
@@ -1815,22 +1812,43 @@ class TaskJuggler
     # start, advanced to working time. Resource availability is not included.
     def constraintStart
       date = @project['start']
-      if @property.provided('start', @scenarioIdx) && @start && @start > date
-        date = @start
+      if @property.provided('start', @scenarioIdx) &&
+         (ownStart = @property['start', @scenarioIdx])
+        date = ownStart if ownStart > date
       end
       (@property['depends', @scenarioIdx] || []).each do |dep|
-        next unless (depTask = dep.task)
-        limit = depTask[dep.onEnd ? 'end' : 'start', @scenarioIdx]
-        next unless limit
-        limit += dep.gapDuration
-        limit = addWorkingSlots(limit, dep.gapLength) if dep.gapLength > 0
-        date = limit if limit > date
+        depDate = dependencyStart(dep)
+        date = depDate if depDate && depDate > date
       end
-      if (parent = @property.parent) &&
-         (parentStart = parent['start', @scenarioIdx]) && parentStart > date
-        date = parentStart
+      task = @property
+      while (task = task.parent)
+        next unless task.provided('start', @scenarioIdx)
+        parentStart = task['start', @scenarioIdx]
+        date = parentStart if parentStart && parentStart > date
       end
       nextWorkingSlot(date)
+    end
+
+    # Start date imposed by one dependency, including gap duration/length.
+    # Mirrors the calculation in #earliestStart.
+    def dependencyStart(dep)
+      return nil unless (depTask = dep.task)
+      date = depTask[dep.onEnd ? 'end' : 'start', @scenarioIdx]
+      return nil unless date
+
+      dateAfterLengthGap = date
+      gapLength = dep.gapLength
+      while gapLength > 0 && dateAfterLengthGap < @project['end']
+        gapLength -= 1 if @project.isWorkingTime(dateAfterLengthGap)
+        dateAfterLengthGap += @project['scheduleGranularity']
+      end
+
+      if (gapLength > 0 || dep.gapDuration >= 0) &&
+         dateAfterLengthGap > date + dep.gapDuration
+        dateAfterLengthGap
+      else
+        date + dep.gapDuration
+      end
     end
 
     def nextWorkingSlot(date)
@@ -1838,7 +1856,7 @@ class TaskJuggler
       date = @project['end'] if date > @project['end']
       idx = @project.dateToIdx(date)
       while idx < @project.scoreboardSize &&
-            (!@project.isWorkingTime(@project.idxToDate(idx)) || !onShift?(idx))
+            (!@project.isWorkingTime(idx) || !onShift?(idx))
         idx += 1
       end
       idx < @project.scoreboardSize ? @project.idxToDate(idx) :
@@ -1846,15 +1864,33 @@ class TaskJuggler
     end
 
     # First working slot at or after _startDate_ where every allocation can
-    # book. Returns [ date, exact ].
+    # book. Returns [ date, exact, note ].
     def earliestBookableStart(startDate)
       startIdx = @project.dateToIdx(startDate)
-      (startIdx...@project.scoreboardSize).each do |idx|
-        next unless @project.isWorkingTime(@project.idxToDate(idx)) &&
-                    onShift?(idx)
-        return [ @project.idxToDate(idx), true ] if allocationsBookable?(idx)
+      exact = true
+      note = nil
+      if @property.container?
+        exact = false
+        note = 'Container tasks have no allocations of their own.'
+      elsif @allocate.count(&:mandatory) > 1
+        exact = false
+        note = 'Multiple mandatory allocations are matched independently.'
+      elsif @allocate.any?(&:persistent)
+        exact = false
+        note = 'Persistent allocation state is not replayed.'
+      elsif !taskLimits.empty?
+        exact = false
+        note = 'Task and parent limits are not replayed.'
+      elsif resourceLimitsAt?(startIdx)
+        exact = false
+        note = 'Resource limits with existing bookings are not replayed.'
       end
-      [ nil, false ]
+
+      (startIdx...@project.scoreboardSize).each do |idx|
+        next unless @project.isWorkingTime(idx) && onShift?(idx)
+        return [ @project.idxToDate(idx), exact, note ] if allocationsBookable?(idx)
+      end
+      [ nil, false, 'No slot in the project allowed all allocations.' ]
     end
 
     def allocationsBookable?(sbIdx)
@@ -1862,11 +1898,40 @@ class TaskJuggler
     end
 
     def allocationBookable?(allocation, sbIdx)
+      return false unless allocation.onShift?(sbIdx)
       allocation.candidates(@scenarioIdx).any? do |candidate|
         if allocation.mandatory
           candidate.allLeaves.all? { |resource| slotFreeFor?(resource, sbIdx) }
         else
           candidate.allLeaves.any? { |resource| slotFreeFor?(resource, sbIdx) }
+        end
+      end
+    end
+
+    # Task and parent limits. They are still readable from the property
+    # attributes after finishScheduling has cleared @allLimits.
+    def taskLimits
+      limits = []
+      task = @property
+      while task
+        if (taskLimits = task['limits', @scenarioIdx])
+          limits << taskLimits
+        end
+        task = task.parent
+      end
+      limits
+    end
+
+    def limitOk?(sbIdx, resource = nil)
+      taskLimits.all? { |limits| limits.ok?(sbIdx, true, resource) }
+    end
+
+    def resourceLimitsAt?(sbIdx)
+      @allocate.any? do |allocation|
+        allocation.candidates(@scenarioIdx).any? do |candidate|
+          candidate.allLeaves.any? do |resource|
+            !resource.upperLimitUsage(@scenarioIdx, sbIdx).empty?
+          end
         end
       end
     end
@@ -1881,34 +1946,19 @@ class TaskJuggler
     def dependencyReasons
       reasons = []
       (@property['depends', @scenarioIdx] || []).each do |dep|
-        next unless (depTask = dep.task)
-        limit = depTask[dep.onEnd ? 'end' : 'start', @scenarioIdx]
-        next unless limit
-        limit += dep.gapDuration
-        limit = addWorkingSlots(limit, dep.gapLength) if dep.gapLength > 0
-        next unless limit > @project['start']
-        reasons << { 'kind' => 'dependency', 'task' => depTask.fullId,
+        limit = dependencyStart(dep)
+        next unless limit && limit > @project['start']
+        reasons << { 'kind' => 'dependency', 'task' => dep.task.fullId,
                      'detail' => "predecessor " +
                                  "#{dep.onEnd ? 'ends' : 'starts'} " +
                                  dateString(limit) }
       end
       if @property.provided('start', @scenarioIdx)
         reasons << { 'kind' => 'fixed start',
-                     'detail' => "start is fixed at #{dateString(@start)}" }
+                     'detail' => "start is fixed at " +
+                                 dateString(@property['start', @scenarioIdx]) }
       end
       reasons
-    end
-
-    def addWorkingSlots(date, slots)
-      return date if slots <= 0
-      idx = @project.dateToIdx(date)
-      count = 0
-      while idx < @project.scoreboardSize && count < slots
-        idx += 1
-        count += 1 if @project.isWorkingTime(@project.idxToDate(idx)) &&
-                      onShift?(idx)
-      end
-      @project.idxToDate(idx)
     end
 
     def windowReasons(fromDate, toDate)
@@ -1958,7 +2008,7 @@ class TaskJuggler
           end
         end
       end
-      if @allLimits && !limitsOk?(sbIdx)
+      if !taskLimits.empty? && !limitOk?(sbIdx)
         reasons << [ 'allocation limit', 'task limit reached' ]
       end
       reasons.uniq
@@ -2063,7 +2113,8 @@ class TaskJuggler
         pending = []
         mandatoryPlan.each do |allocation, candidate|
           candidate.allLeaves.each do |resource|
-            unless resource.book(@scenarioIdx, @currentSlotIdx, @property)
+            unless limitsOk?(@currentSlotIdx, resource) &&
+                   resource.book(@scenarioIdx, @currentSlotIdx, @property)
               # A late failure must not leave a partially booked mandatory
               # allocation behind.
               pending.reverse_each do |r|
@@ -2133,31 +2184,62 @@ class TaskJuggler
       plan = {}
       return plan if @mandatories.empty?
 
-      return nil unless assignMandatories(0, plan, [])
+      candidates = {}
+      @mandatories.each do |allocation|
+        return nil unless allocation.onShift?(@currentSlotIdx)
+
+        available = mandatoryCandidates(allocation).select do |candidate|
+          candidate.allLeaves.all? do |resource|
+            limitsOk?(@currentSlotIdx, resource) &&
+              resource.available?(@scenarioIdx, @currentSlotIdx)
+          end
+        end
+        return nil if available.empty?
+
+        candidates[allocation] = available
+      end
+
+      return nil unless assignMandatories(0, plan, [], candidates)
       plan
     end
 
-    def assignMandatories(idx, plan, taken)
+    def assignMandatories(idx, plan, taken, candidates)
       return true if idx >= @mandatories.size
 
       allocation = @mandatories[idx]
-      return false unless allocation.onShift?(@currentSlotIdx)
-
-      mandatoryCandidates(allocation).each do |candidate|
+      candidates[allocation].each do |candidate|
         leaves = candidate.allLeaves
-        next unless leaves.all? do |resource|
-          !taken.include?(resource) &&
-            limitsOk?(@currentSlotIdx, resource) &&
-            resource.available?(@scenarioIdx, @currentSlotIdx)
-        end
+        next unless leaves.all? { |resource| !taken.include?(resource) }
+        next unless taskLimitsOk?(taken + leaves)
 
         plan[allocation] = candidate
-        return true if assignMandatories(idx + 1, plan, taken + leaves)
+        return true if assignMandatories(idx + 1, plan, taken + leaves,
+                                         candidates)
 
         plan.delete(allocation)
       end
 
       false
+    end
+
+    # Check the upper task and parent-task limits for all _leaves_ that would
+    # be booked in the current slot.
+    def taskLimitsOk?(leaves)
+      return true unless @allLimits
+
+      @allLimits.all? do |limits|
+        limits.limits.all? do |limit|
+          next true unless limit.upper
+
+          needed = leaves.count do |resource|
+            limit.interval.contains?(@currentSlotIdx) &&
+              (limit.resource.nil? || limit.resource == resource)
+          end
+          next true if needed == 0
+
+          limit.used(@currentSlotIdx) + needed <= limit.value
+        end
+      end
     end
 
     # The candidate list for a mandatory allocation. A persistent allocation
@@ -2257,7 +2339,7 @@ class TaskJuggler
 
     # Undo the limit increments of a booking.
     def decLimits(sbIdx, resource = nil)
-      @allLimits.each do |limit|
+      @allLimits&.each do |limit|
         limit.dec(sbIdx, resource)
       end
     end
