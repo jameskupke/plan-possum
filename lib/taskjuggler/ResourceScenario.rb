@@ -231,6 +231,21 @@ class TaskJuggler
       true
     end
 
+    # Undo a booking made by #book for the same task and slot. Returns true
+    # if the slot was booked by _task_ and has been released.
+    def unbook(sbIdx, task)
+      return false unless @scoreboard && @scoreboard[sbIdx] == task
+
+      @scoreboard[sbIdx] = nil
+      @effort -= @efficiency
+      @limits.dec(sbIdx) if @limits
+      task.decLimits(@scenarioIdx, sbIdx, @property)
+
+      # The cached first/last booked slot bounds stay conservative: an
+      # interval that is too wide is correct, only slower to iterate.
+      true
+    end
+
     def bookBooking(sbIdx, booking)
       initScoreboard if @scoreboard.nil?
 

@@ -1842,76 +1842,42 @@ class TaskJuggler
          return if !@shifts.onShift?(@currentSlotIdx) || @shifts.onLeave?(@currentSlotIdx)
       end
 
-      # We first have to make sure that if there are mandatory resources
-      # that these are all available for the time slot.
-      takenMandatories = []
-      @mandatories.each do |allocation|
-        return unless allocation.onShift?(@currentSlotIdx)
+      # Mandatory allocations are planned as one set first. A candidate is
+      # only usable when all of its leaves are available and distinct from
+      # the leaves of the other mandatory allocations. If no complete set
+      # exists, nothing is booked for this slot.
+      mandatoryPlan = planMandatoryBookings
+      return if mandatoryPlan.nil?
 
-        # For mandatory allocations with alternatives at least one of the
-        # alternatives must be available.
-        found = false
-
-        # For persistent allocations that already have a locked resource we
-        # must check that very resource (unless it is gone for good), not
-        # just any alternative. Otherwise the check can pass on an
-        # alternative while the locked resource is unavailable, leading to
-        # partial bookings of the other persistent mandatory resources.
-        if allocation.persistent && allocation.lockedResource
-          locked = allocation.lockedResource
-          gone = false
-          if @forward
-            gone = @currentSlotIdx >= locked.getMaxSlot(@scenarioIdx)
-          else
-            gone = @currentSlotIdx <= locked.getMinSlot(@scenarioIdx)
-          end
-          unless gone
-            # Still in range: the locked resource must be available.
-            allAvailable = true
-            locked.allLeaves.each do |resource|
-              if !limitsOk?(@currentSlotIdx, resource) ||
-                 !resource.available?(@scenarioIdx, @currentSlotIdx) ||
-                 takenMandatories.include?(resource)
-                allAvailable = false
-                break
-              else
-                takenMandatories << resource
-              end
-            end
-            found = allAvailable
-            # At least one mandatory resource is not available.
-            return unless found
-            next
-          end
-        end
-
-        allocation.candidates(@scenarioIdx).each do |candidate|
-          # When a resource group is marked mandatory, all members of the
-          # group must be available.
-          allAvailable = true
+      unless mandatoryPlan.empty?
+        pending = []
+        mandatoryPlan.each do |allocation, candidate|
           candidate.allLeaves.each do |resource|
-            if !limitsOk?(@currentSlotIdx, resource) ||
-               !resource.available?(@scenarioIdx, @currentSlotIdx) ||
-               takenMandatories.include?(resource)
-              # We've found a mandatory resource that is not available for
-              # the slot.
-              allAvailable = false
-              break
-            else
-              takenMandatories << resource
+            unless resource.book(@scenarioIdx, @currentSlotIdx, @property)
+              # A late failure must not leave a partially booked mandatory
+              # allocation behind.
+              pending.reverse_each do |r|
+                r.unbook(@scenarioIdx, @currentSlotIdx, @property)
+              end
+              return
             end
-          end
-          if allAvailable
-            found = true
-            break
+            pending << resource
           end
         end
-
-        # At least one mandatory resource is not available. We cannot continue.
-        return unless found
+        pending.each { |resource| registerBooking(resource) }
+        mandatoryPlan.each do |allocation, candidate|
+          if allocation.persistent && allocation.lockedResource &&
+             allocation.lockedResource != candidate
+            warning('broken_persistence',
+                    "Persistence broken for Task #{@property.fullId} " +
+                    "- resource #{allocation.lockedResource.name} is gone")
+          end
+          allocation.lockedResource = candidate if allocation.persistent
+        end
       end
 
       @allocate.each do |allocation|
+        next if allocation.mandatory
         next unless allocation.onShift?(@currentSlotIdx)
 
         # In case we have a persistent allocation we need to check if there
@@ -1950,6 +1916,80 @@ class TaskJuggler
       end
     end
 
+    # Plan one candidate per mandatory allocation for the current slot. The
+    # plan is all-or-nothing: nil means that no complete, distinct set of
+    # mandatory resources is available.
+    def planMandatoryBookings
+      plan = {}
+      return plan if @mandatories.empty?
+
+      return nil unless assignMandatories(0, plan, [])
+      plan
+    end
+
+    def assignMandatories(idx, plan, taken)
+      return true if idx >= @mandatories.size
+
+      allocation = @mandatories[idx]
+      return false unless allocation.onShift?(@currentSlotIdx)
+
+      mandatoryCandidates(allocation).each do |candidate|
+        leaves = candidate.allLeaves
+        next unless leaves.all? do |resource|
+          !taken.include?(resource) &&
+            limitsOk?(@currentSlotIdx, resource) &&
+            resource.available?(@scenarioIdx, @currentSlotIdx)
+        end
+
+        plan[allocation] = candidate
+        return true if assignMandatories(idx + 1, plan, taken + leaves)
+
+        plan.delete(allocation)
+      end
+
+      false
+    end
+
+    # The candidate list for a mandatory allocation. A persistent allocation
+    # that still has a locked resource must stick to it.
+    def mandatoryCandidates(allocation)
+      if allocation.persistent && allocation.lockedResource
+        locked = allocation.lockedResource
+        gone = if @forward
+                 @currentSlotIdx >= locked.getMaxSlot(@scenarioIdx)
+               else
+                 @currentSlotIdx <= locked.getMinSlot(@scenarioIdx)
+               end
+        return [ locked ] unless gone
+      end
+
+      allocation.candidates(@scenarioIdx)
+    end
+
+    # Record the effects of a successful Resource booking on the task.
+    def registerBooking(resource)
+      # For effort based task we adjust the the start end (as defined by
+      # the scheduling direction) to align with the first booked time
+      # slot.
+      if @effort > 0 && @doneEffort == 0
+        if @forward
+          propagateDate(@project.idxToDate(@currentSlotIdx), false, true)
+          Log.msg { "Task #{@property.fullId} first assignment: " +
+                    "#{period_to_s}" }
+        else
+          propagateDate(@project.idxToDate(@currentSlotIdx + 1), true, true)
+          Log.msg { "Task #{@property.fullId} last assignment: " +
+                    "#{period_to_s}" }
+        end
+      end
+
+      @doneEffort += resource['efficiency', @scenarioIdx]
+
+      unless @assignedresources.include?(resource)
+        @assignedresources << resource
+      end
+    end
+
     def bookResource(resource)
       booked = false
       resource.allLeaves.each do |r|
@@ -1964,26 +2004,7 @@ class TaskJuggler
           # message only if you really need it.
           #Log.msg { "Book #{resource.name} on task #{@property.fullId}" }
 
-          # For effort based task we adjust the the start end (as defined by
-          # the scheduling direction) to align with the first booked time
-          # slot.
-          if @effort > 0 && @doneEffort == 0
-            if @forward
-              propagateDate(@project.idxToDate(@currentSlotIdx), false, true)
-              Log.msg { "Task #{@property.fullId} first assignment: " +
-                        "#{period_to_s}" }
-            else
-              propagateDate(@project.idxToDate(@currentSlotIdx + 1), true, true)
-              Log.msg { "Task #{@property.fullId} last assignment: " +
-                        "#{period_to_s}" }
-            end
-          end
-
-          @doneEffort += r['efficiency', @scenarioIdx]
-
-          unless @assignedresources.include?(r)
-            @assignedresources << r
-          end
+          registerBooking(r)
           booked = true
         elsif (competitor = r.bookedTask(@scenarioIdx, @currentSlotIdx))
           # Keep a list of all the Tasks that have successfully competed for
@@ -2021,6 +2042,13 @@ class TaskJuggler
     def incLimits(sbIdx, resource = nil)
       @allLimits.each do |limit|
         limit.inc(sbIdx, resource)
+      end
+    end
+
+    # Undo the limit increments of a booking.
+    def decLimits(sbIdx, resource = nil)
+      @allLimits.each do |limit|
+        limit.dec(sbIdx, resource)
       end
     end
 
