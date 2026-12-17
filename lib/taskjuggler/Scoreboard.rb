@@ -45,12 +45,15 @@ class TaskJuggler
     # sanitize the _idx_ value by forcing it into the project range.
     def idxToDate(idx, forceIntoProject = false)
       if forceIntoProject
-        return @startDate if kdx < 0
-        return @endDate if @size - 1 if idx >= @size
+        return @startDate if idx < 0
+        return @endDate if idx >= @size
       elsif idx < 0 || idx >= @size
         raise "Index #{idx} is out of scoreboard range (#{size - 1})"
       end
-      @startDate + idx * @resolution
+      date = @startDate + idx * @resolution
+      # The last slot can start before the end of the project when the project
+      # span is not a multiple of the resolution.
+      forceIntoProject && date > @endDate ? @endDate : date
     end
 
     # Converts a date to the corresponding scoreboard index. You can optionally
@@ -149,10 +152,10 @@ class TaskJuggler
       loop do
         # Check whether the scoreboard slot matches any of the target values
         # and we have not yet reached the last slot.
-        if yield(@sb[idx]) && idx < endIdx
+        if idx < endIdx && yield(@sb[idx])
           # If so, save the start position if this is the first slot and start
           # counting the matching slots.
-          start = idx if start == 0
+          start = idx if duration == 0
           duration += 1
         else
           # If we don't have a match or are at the end of the interval, check
@@ -160,11 +163,13 @@ class TaskJuggler
           if duration > 0
             if duration >= minDuration
               # Make sure that all intervals are within the originally
-              # requested Interval.
-              start = sIdx if start < sIdx
-              idx = eIdx if idx > eIdx
-
-              intervals << TimeInterval.new(idxToDate(start), idxToDate(idx))
+              # requested Interval and skip runs that are clipped away.
+              clipStart = start < sIdx ? sIdx : start
+              clipEnd = idx > eIdx ? eIdx : idx
+              if clipStart < clipEnd
+                intervals << TimeInterval.new(idxToDate(clipStart),
+                                              idxToDate(clipEnd))
+              end
             end
             duration = start = 0
           end

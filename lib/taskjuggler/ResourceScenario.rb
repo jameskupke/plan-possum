@@ -347,9 +347,13 @@ class TaskJuggler
         # day.
         day = iv.start.strftime(@project['timeFormat'])
         # And how much of the working day was taken. A full working day is
-        # 1.0, a half working day 0.5.
+        # 1.0, a half working day 0.5. The usual one decimal would turn a
+        # short absence (e.g. 15min of an 8h day) into 0.0, so fall back to
+        # more decimals when that would hide a real interval.
         days = (iv.end - iv.start) / (60 * 60 * @project['dailyworkinghours'])
-        "#{day} (#{'%.1f' % days})"
+        amount = format('%.1f', days)
+        amount = format('%.4f', days) if amount == '0.0' && days > 0
+        "#{day} (#{amount})"
       end
       query.assignList(iv_list)
     end
@@ -843,7 +847,9 @@ class TaskJuggler
 
       initScoreboard if @scoreboard.nil?
 
-      @scoreboard.collectIntervals(iv, 60 * 60) do |val|
+      # A single scheduling slot is enough for this list. A one-hour minimum
+      # would drop sub-hour leave entries at finer resolutions.
+      @scoreboard.collectIntervals(iv, @project['scheduleGranularity']) do |val|
         val.is_a?(Integer) && (val & 0x3E) == (Leave::Types[type] << 2)
       end
     end
