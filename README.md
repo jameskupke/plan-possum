@@ -1,4 +1,4 @@
-# Plan Possum
+# Plan Possum™
 
 [Plan Possum](https://planpossum.com) is a command-line project scheduler.
 Write tasks, dependencies and people's availability in a plain-text file.
